@@ -1,0 +1,109 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { coreName, normalize, phonetic, searchKeys, significantWords } from '../src/match/normalize.js';
+import { nameSimilarity } from '../src/match/similarity.js';
+import { isLiveMark, rateCompany, rateMark, worst } from '../src/match/score.js';
+import { activityInCategory, categoryById, CATEGORIES } from '../src/data/categories.js';
+import { domainLabels, parseNicWhois } from '../src/sources/whois.js';
+import { rdapBaseFor } from '../src/sources/rdap.js';
+import { parseRequest } from '../src/check.js';
+
+test('normalize strips accents, case, punctuation and dotted legal forms', () => {
+  assert.equal(normalize('Café Tostado S.p.A.'), 'cafe tostado spa');
+  assert.equal(normalize('  ÑANDÚ & Cía. '), 'nandu y cia');
+  assert.equal(coreName('CAFE TOSTADO SPA'), 'cafe tostado');
+  assert.equal(coreName('Valenzuela y Zuniga Ltda.'), 'valenzuela zuniga');
+  assert.equal(coreName('SpA'), 'spa', 'a name made only of legal words is kept');
+});
+
+test('significant words drop stopwords and short words', () => {
+  assert.deepEqual(significantWords('Comercial El Sol de Chile SpA'), ['sol']);
+  assert.deepEqual(significantWords('Inversiones Kumelen Limitada'), ['kumelen']);
+});
+
+test('phonetic keys merge Spanish spellings that sound the same', () => {
+  assert.equal(phonetic('Kafé'), phonetic('Café'));
+  assert.equal(phonetic('Vaya'), phonetic('Balla'));
+  assert.equal(phonetic('Quimera'), phonetic('Kimera'));
+  assert.equal(phonetic('Zeta'), phonetic('Seta'));
+  assert.equal(phonetic('Gente'), phonetic('Jente'));
+  assert.notEqual(phonetic('Chile'), phonetic('Sile'));
+  assert.equal(phonetic('Guerra'), 'gera');
+});
+
+test('search keys include each word and the whole name run together', () => {
+  const keys = searchKeys('Café Tostado SpA');
+  assert.ok(keys.includes(phonetic('cafe')));
+  assert.ok(keys.includes(phonetic('tostado')));
+  assert.ok(keys.includes(phonetic('cafetostado')));
+});
+
+test('name similarity ranks identical, sound-alike, contained and unrelated names', () => {
+  assert.equal(nameSimilarity('Café Tostado', 'CAFE TOSTADO SPA'), 1);
+  assert.ok(nameSimilarity('Kafe Tostado', 'Café Tostado') >= 0.9);
+  assert.ok(nameSimilarity('Tostado', 'Café Tostado') >= 0.75);
+  assert.ok(nameSimilarity('Kumelen', 'Kumelén Tecnología SpA') >= 0.92, 'descriptive extra words barely count');
+  assert.ok(nameSimilarity('Kumelen', 'Kumelen Rayen Antu') < 0.9, 'distinctive extra words count');
+  assert.ok(nameSimilarity('Kumelen', 'Renolit') < 0.7);
+});
+
+test('marks: live, same-class, near-identical is red; dead marks never block', () => {
+  const cafe = categoryById('cafe');
+  const today = new Date('2026-12-04');
+  const base = { classes: [30], status: 'Registrada', expires: '2031-01-01' };
+  assert.equal(rateMark({ ...base, similarity: 0.95 }, cafe, today).level, 'red');
+  assert.equal(rateMark({ ...base, similarity: 0.8 }, cafe, today).level, 'amber');
+  assert.equal(rateMark({ ...base, classes: [12], similarity: 0.99 }, cafe, today).level, 'amber');
+  assert.equal(rateMark({ ...base, classes: [12], similarity: 0.9 }, cafe, today).level, 'green');
+  assert.equal(rateMark({ ...base, status: 'Denegada', similarity: 1 }, cafe, today).level, 'green');
+  assert.equal(rateMark({ ...base, status: 'En Trámite', expires: '', similarity: 1 }, cafe, today).level, 'red');
+  assert.equal(isLiveMark({ status: 'Registrada', expires: '2020-01-01' }, today), false);
+});
+
+test('companies: active in the same activity is red, other activity amber only when identical', () => {
+  const software = categoryById('software');
+  assert.equal(rateCompany({ similarity: 1, activities: ['620100'], active: true }, software).level, 'red');
+  assert.equal(rateCompany({ similarity: 1, activities: ['561000'], active: true }, software).level, 'amber');
+  assert.equal(rateCompany({ similarity: 1, activities: ['620100'], active: false }, software).level, 'green');
+  assert.equal(worst(['green', 'amber', 'unknown']), 'amber');
+});
+
+test('categories are well formed and match activity codes by prefix', () => {
+  const ids = new Set();
+  for (const c of CATEGORIES) {
+    assert.ok(!ids.has(c.id), `duplicate category ${c.id}`);
+    ids.add(c.id);
+    assert.ok(c.nice.every((n) => n >= 1 && n <= 45), `${c.id}: Nice classes are 1 to 45`);
+    assert.ok(c.ciiu.every((p) => /^\d{2,6}$/.test(p)), `${c.id}: activity prefixes are digits`);
+  }
+  assert.ok(activityInCategory('561000', categoryById('restaurante')));
+  assert.ok(!activityInCategory('620100', categoryById('restaurante')));
+  assert.ok(activityInCategory('11100', categoryById('agricola')), 'a 5-digit code is padded to 6');
+});
+
+test('NIC Chile WHOIS answers are read as available, registered or unknown', () => {
+  assert.equal(parseNicWhois('ejemplo123.cl: no entries found.'), 'available');
+  assert.equal(parseNicWhois('Domain name: google.cl\nRegistrant name: Google LLC\nExpiration date: 2027-11-20'), 'registered');
+  assert.equal(parseNicWhois(''), 'unknown');
+  assert.equal(parseNicWhois('Too many queries'), 'unknown');
+});
+
+test('domain labels for a name', () => {
+  assert.deepEqual(domainLabels('cafe tostado'), ['cafetostado', 'cafe-tostado']);
+  assert.deepEqual(domainLabels('kumelen'), ['kumelen']);
+});
+
+test('RDAP bootstrap lookup picks the https server for a TLD', () => {
+  const boot = { services: [[['com', 'net'], ['http://x/', 'https://rdap.verisign.com/com/v1/']], [['io'], ['https://rdap.nic.io/']]] };
+  assert.equal(rdapBaseFor(boot, 'com'), 'https://rdap.verisign.com/com/v1/');
+  assert.equal(rdapBaseFor(boot, 'io'), 'https://rdap.nic.io/');
+  assert.equal(rdapBaseFor(boot, 'cl'), null);
+});
+
+test('request parsing trims input and keeps at most 5 safe TLDs, never .cl', () => {
+  const p = parseRequest(new URLSearchParams('name=  Café  &category=cafe&tlds=.com,io,cl,bad!,net,org,app,dev'));
+  assert.equal(p.name, 'Café');
+  assert.equal(p.category.id, 'cafe');
+  assert.deepEqual(p.tlds, ['com', 'io', 'net', 'org', 'app']);
+  assert.equal(parseRequest(new URLSearchParams('name=x&category=nope')).category, null);
+});

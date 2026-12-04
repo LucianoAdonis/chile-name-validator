@@ -1,0 +1,25 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - name: End-to-end on the sample index
+        run: |
+          npm run db:init
+          npm run db:sample
+          npx wrangler dev --port 8787 > dev.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf localhost:8787/api/status > /dev/null && break; sleep 1; done
+          curl -sf "localhost:8787/api/check?name=Kumelen&category=software&tlds=" | tee check.json
+          node -e "const r=require('./check.json'); if (r.trademarks.level!=='red') { console.error('expected a red trademark hit for Kumelen'); process.exit(1) }"
+      - name: Worker bundles
+        run: npx wrangler deploy --dry-run --outdir build/dry-run

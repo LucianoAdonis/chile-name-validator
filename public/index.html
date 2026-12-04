@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Valida tu nombre: marcas INAPI, empresas SII y dominios .cl</title>
+  <meta name="description" content="Antes de casarte con un nombre para tu negocio en Chile, revisa marcas registradas en INAPI, empresas en el SII, el dominio .cl y la presencia web, en tu mismo rubro.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23177245'/%3E%3Cpath d='M9 16l5 5 9-10' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1>Valida tu nombre</h1>
+    <p class="lead">Revisa si un nombre ya está tomado en Chile, en tu mismo rubro: marcas en INAPI, empresas en el SII, el dominio .cl y la web.</p>
+  </header>
+
+  <main>
+    <form id="check-form" class="card" autocomplete="off">
+      <label for="name">Nombre que quieres usar</label>
+      <input id="name" name="name" required minlength="2" maxlength="80" placeholder="Ej: Kumelen" autofocus>
+
+      <label for="category">¿A qué se dedica el negocio?</label>
+      <select id="category" name="category" required>
+        <option value="">Elige un rubro</option>
+      </select>
+
+      <details class="more">
+        <summary>Otros dominios a revisar</summary>
+        <label for="tlds">Extensiones, separadas por coma (máximo 5)</label>
+        <input id="tlds" name="tlds" value="com" placeholder="com, io, app">
+      </details>
+
+      <button type="submit">Revisar nombre</button>
+    </form>
+
+    <section id="result" aria-live="polite"></section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Resultado orientativo, no es asesoría legal. Antes de inscribir una marca, confirma en
+      <a href="https://buscadormarcas.inapi.cl/Marca/BuscarMarca.aspx" rel="noopener">INAPI</a> o con un abogado.
+      Datos: INAPI vía <a href="https://datos.gob.cl/dataset/registros-de-marcas" rel="noopener">datos.gob.cl</a> (CC0),
+      <a href="https://www.sii.cl/sobre_el_sii/nominapersonasjuridicas.html" rel="noopener">nóminas del SII</a>, NIC Chile y RDAP.
+      <span id="index-status"></span></p>
+  </footer>
+</body>
+</html>
