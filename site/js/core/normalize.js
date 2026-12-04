@@ -86,13 +86,16 @@ export function phonetic(word) {
 
 /**
  * The search keys stored for a name and looked up for a query: the phonetic key
- * of each significant word, plus the whole name run together, so "Cafe Tostado"
+ * of each significant word, plus those words run together, so "Cafe Tostado"
  * and "CafeTostado" still meet.
  */
 export function searchKeys(text) {
   const words = significantWords(text);
   const keys = new Set(words.map(phonetic).filter((k) => k.length >= 3));
-  const joined = phonetic(coreName(text));
-  if (joined.length >= 3) keys.add(joined);
+  // The run-together key only when there are words to join. Built from the
+  // significant words, not the full name: "Comercial Santa Ana" must not land
+  // every "Comercial ..." company in the same giant "kome" shard.
+  const joined = phonetic(words.length ? words.join('') : coreName(text));
+  if (joined.length >= 3 && (words.length !== 1 || !keys.size)) keys.add(joined);
   return [...keys];
 }

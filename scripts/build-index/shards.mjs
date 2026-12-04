@@ -14,14 +14,16 @@ export const shardOf = (key) => key.slice(0, SHARD_PREFIX);
 
 // Compact rows: arrays, not objects, so field names are not repeated a million times.
 // The page reads them with the same column lists (site/js/search.js).
+// The search keys are not stored: the page recomputes them from the name, which
+// saves about a third of the index.
 export const COLUMNS = {
-  marks: ['keys', 'name', 'classes', 'status', 'appNo', 'regNo', 'expires', 'owner'],
-  companies: ['keys', 'name', 'rut', 'activities', 'active', 'started'],
+  marks: ['name', 'classes', 'status', 'appNo', 'regNo', 'expires', 'owner'],
+  companies: ['name', 'rut', 'activities', 'active', 'started'],
 };
 
 const ROW = {
-  marks: (r, keys) => [keys, r.name, r.classes, r.status, r.app_no, r.reg_no, r.expires, (r.owner ?? '').slice(0, 80)],
-  companies: (r, keys) => [keys, r.name, r.rut, r.activities, r.active, r.started],
+  marks: (r) => [r.name, r.classes, r.status, r.app_no, r.reg_no, r.expires, (r.owner ?? '').slice(0, 60)],
+  companies: (r) => [r.name, r.rut, r.activities, r.active, r.started],
 };
 
 /**
@@ -35,7 +37,7 @@ export async function writeShards(kind, rows, outDir) {
     const keys = searchKeys(r.name);
     if (!keys.length) continue;
     count++;
-    const row = ROW[kind](r, keys.join(' '));
+    const row = ROW[kind](r);
     for (const shard of new Set(keys.map(shardOf))) {
       let list = shards.get(shard);
       if (!list) shards.set(shard, (list = []));

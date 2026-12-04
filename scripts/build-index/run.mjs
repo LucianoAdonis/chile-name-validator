@@ -8,6 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { loadMarks, toMark } from './inapi.mjs';
 import { FILES, download, fileLines, readActivities, readCompanies, zipLines } from './sii.mjs';
 import { writeMeta, writeShards } from './shards.mjs';
+import { isLiveMark } from '../../site/js/core/score.js';
 
 const { values } = parseArgs({
   options: {
@@ -37,6 +38,11 @@ if (values.sample) {
   if (limit) companies = take(companies, limit);
 }
 
+// Only marks that still protect a name go in: refused, lapsed and abandoned ones
+// cannot block anyone, and dropping them halves the trademark index.
+const allMarks = marks.length;
+marks = marks.filter((mk) => isLiveMark(mk));
+console.error(`marks: ${marks.length} of ${allMarks} are in force`);
 const m = await writeShards('marks', marks, values.out);
 console.error(`marks: ${m.rows} rows in ${m.shards} shards, ${(m.bytes / 1e6).toFixed(1)} MB`);
 const c = await writeShards('companies', companies, values.out);

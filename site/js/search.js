@@ -25,7 +25,8 @@ async function shard(kind, id) {
 
 /**
  * Rows whose keys start with one of the query's keys ("kafe" finds "kafetostado"),
- * each row once. Rows are arrays; column 0 holds the row's keys.
+ * each row once. Rows are arrays; column 0 is the name, and its keys are
+ * recomputed here rather than stored in the index.
  */
 export async function candidates(kind, name) {
   const keys = searchKeys(name);
@@ -35,10 +36,10 @@ export async function candidates(kind, name) {
   const out = [];
   for (const list of lists) {
     for (const row of list) {
-      const rowKeys = row[0].split(' ');
-      if (!keys.some((k) => rowKeys.some((rk) => rk.startsWith(k)))) continue;
-      const id = `${row[1]}|${row[2]}|${row[4]}`;
+      const id = `${row[0]}|${row[1]}|${row[3]}`;
       if (seen.has(id)) continue;
+      const rowKeys = searchKeys(row[0]);
+      if (!keys.some((k) => rowKeys.some((rk) => rk.startsWith(k)))) continue;
       seen.add(id);
       out.push(row);
     }
@@ -51,7 +52,7 @@ const tooShort = { level: 'unknown', hits: [], note: 'El nombre es muy corto o g
 export async function searchMarks(name, category) {
   if (!searchKeys(name).length) return tooShort;
   const rows = await candidates('marks', name);
-  const hits = rows.map(([, n, classes, status, appNo, regNo, expires, owner]) =>
+  const hits = rows.map(([n, classes, status, appNo, regNo, expires, owner]) =>
     rateMark(
       {
         name: n,
@@ -73,7 +74,7 @@ export async function searchMarks(name, category) {
 export async function searchCompanies(name, category) {
   if (!searchKeys(name).length) return tooShort;
   const rows = await candidates('companies', name);
-  const hits = rows.map(([, n, rut, activities, active, started]) =>
+  const hits = rows.map(([n, rut, activities, active, started]) =>
     rateCompany(
       {
         name: n,

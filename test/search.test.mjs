@@ -24,13 +24,13 @@ test('a registered mark in the same class is red', async () => {
   assert.equal(r.hits[0].name, 'Kumelen');
 });
 
-test('sound-alike spelling still finds the company, and a denied mark stays green', async () => {
+test('sound-alike spelling still finds the company, and a denied mark is not indexed at all', async () => {
   const { searchMarks, searchCompanies } = await import('../site/js/search.js');
   const c = await searchCompanies('Kafe Tostado', categoryById('cafe'));
   assert.equal(c.hits[0].name, 'CAFE TOSTADO SPA');
   assert.equal(c.level, 'red');
   const m = await searchMarks('Cafe Tostados', categoryById('cafe'));
-  assert.equal(m.hits.find((h) => h.name === 'CAFÈ TOSTADOS').level, 'green');
+  assert.ok(!m.hits.some((h) => h.name === 'CAFÈ TOSTADOS'), 'refused marks are dropped at build time');
 });
 
 test('a name with no shard is simply clean', async () => {

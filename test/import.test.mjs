@@ -43,8 +43,7 @@ test('shards hold each record under every key prefix, and skip unsearchable name
   assert.equal(rows, 1, 'a name with no searchable words is skipped');
   assert.ok(shards >= 2);
   const kafe = JSON.parse(await readFile(`${out}/marks/kafe.json`, 'utf8'));
-  assert.equal(kafe[0][1], 'Café Tostado');
-  assert.match(kafe[0][0], /kafetostado/);
+  assert.equal(kafe[0][0], 'Café Tostado');
   const tost = JSON.parse(await readFile(`${out}/marks/tost.json`, 'utf8'));
   assert.equal(tost.length, 1);
 });
