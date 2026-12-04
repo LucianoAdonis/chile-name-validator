@@ -1,5 +1,5 @@
 // Turns raw hits into a traffic light: red (stop), amber (look closer), green (nothing found).
-import { activityInCategory } from '../data/categories.js';
+import { activityInCategory } from './categories.js';
 
 export const LEVEL = { green: 0, unknown: 1, amber: 2, red: 3 };
 export const worst = (levels) => levels.reduce((a, b) => (LEVEL[b] > LEVEL[a] ? b : a), 'green');

@@ -1,27 +1,36 @@
-// Entry point: load categories, wire the form, render results.
-import { fetchCategories, fetchCheck, fetchStatus } from './api.js';
+// Entry point: fill the category list, wire the form, render results.
+import { CATEGORIES, categoryById } from './core/categories.js';
+import { runCheck } from './check.js';
+import { indexMeta } from './search.js';
 import { renderError, renderLoading, renderReport, renderStatus } from './render.js';
 
 const form = document.getElementById('check-form');
 const select = document.getElementById('category');
 const result = document.getElementById('result');
 
-fetchCategories()
-  .then((cats) => select.append(...cats.map((c) => new Option(c.label, c.id))))
-  .catch(() => renderError(result, 'No se pudieron cargar los rubros. Recarga la página.'));
-fetchStatus().then((s) => renderStatus(document.getElementById('index-status'), s)).catch(() => {});
+select.append(...CATEGORIES.map((c) => new Option(c.label, c.id)));
+indexMeta().then((meta) => renderStatus(document.getElementById('index-status'), meta)).catch(() => {});
+
+const parseTlds = (text) =>
+  String(text ?? '')
+    .split(',')
+    .map((t) => t.trim().toLowerCase().replace(/^\./, ''))
+    .filter((t) => /^[a-z]{2,24}$/.test(t) && t !== 'cl')
+    .slice(0, 5)
+    .join(',');
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const data = new FormData(form);
+  const name = String(data.get('name')).trim();
   const button = form.querySelector('button');
   button.disabled = true;
   renderLoading(result);
   try {
-    const report = await fetchCheck(data.get('name'), data.get('category'), data.get('tlds'));
+    const report = await runCheck({ name, category: categoryById(data.get('category')), tlds: parseTlds(data.get('tlds')) });
     renderReport(result, report);
     const url = new URL(location.href);
-    url.searchParams.set('n', data.get('name'));
+    url.searchParams.set('n', name);
     url.searchParams.set('c', data.get('category'));
     history.replaceState(null, '', url);
   } catch (err) {
@@ -35,11 +44,6 @@ form.addEventListener('submit', async (event) => {
 const params = new URLSearchParams(location.search);
 if (params.get('n')) {
   form.name.value = params.get('n');
-  const waitForOptions = setInterval(() => {
-    if (select.options.length > 1) {
-      clearInterval(waitForOptions);
-      select.value = params.get('c') ?? '';
-      if (select.value) form.requestSubmit();
-    }
-  }, 50);
+  select.value = params.get('c') ?? '';
+  if (select.value) form.requestSubmit();
 }

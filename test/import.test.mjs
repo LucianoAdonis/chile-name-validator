@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, rm } from 'node:fs/promises';
-import { toMark } from '../scripts/import/inapi.mjs';
-import { columnIndex, fileLines, readActivities, readCompanies } from '../scripts/import/sii.mjs';
-import { writeTableSql } from '../scripts/import/sql.mjs';
+import { toMark } from '../scripts/build-index/inapi.mjs';
+import { columnIndex, fileLines, readActivities, readCompanies } from '../scripts/build-index/sii.mjs';
+import { writeShards } from '../scripts/build-index/shards.mjs';
 
 const fx = new URL('./fixtures/', import.meta.url).pathname;
 const lines = (f) => fileLines(fx + f);
@@ -36,13 +36,15 @@ test('SII column lookup fails loudly when a column is renamed', () => {
   assert.throws(() => columnIndex('RUT\tDV\tNOMBRE', { name: ['RAZONSOCIAL'] }), /no column for "name".*found: RUT, DV, NOMBRE/);
 });
 
-test('SQL writer escapes quotes and ends with the table swap', async () => {
-  const out = 'build/test-sql';
+test('shards hold each record under every key prefix, and skip unsearchable names', async () => {
+  const out = 'build/test-index';
   await rm(out, { recursive: true, force: true });
-  const { files, rows } = await writeTableSql('marks', [{ name: "O'Higgins Café", classes: '30' }, { name: 'A' }], out, { source: 't' });
+  const { rows, shards } = await writeShards('marks', [{ name: 'Café Tostado', classes: '30', app_no: '1' }, { name: 'A' }], out);
   assert.equal(rows, 1, 'a name with no searchable words is skipped');
-  const sql = await readFile(files.at(-1), 'utf8');
-  assert.match(sql, /'O''Higgins Café'/);
-  assert.match(sql, /ALTER TABLE marks_next RENAME TO marks;/);
-  assert.match(sql, /INSERT INTO marks_next_fts \(rowid, keys\)/);
+  assert.ok(shards >= 2);
+  const kafe = JSON.parse(await readFile(`${out}/marks/kafe.json`, 'utf8'));
+  assert.equal(kafe[0][1], 'Café Tostado');
+  assert.match(kafe[0][0], /kafetostado/);
+  const tost = JSON.parse(await readFile(`${out}/marks/tost.json`, 'utf8'));
+  assert.equal(tost.length, 1);
 });

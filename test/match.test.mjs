@@ -1,12 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { coreName, normalize, phonetic, searchKeys, significantWords } from '../src/match/normalize.js';
-import { nameSimilarity } from '../src/match/similarity.js';
-import { isLiveMark, rateCompany, rateMark, worst } from '../src/match/score.js';
-import { activityInCategory, categoryById, CATEGORIES } from '../src/data/categories.js';
-import { domainLabels, parseNicWhois } from '../src/sources/whois.js';
-import { rdapBaseFor } from '../src/sources/rdap.js';
-import { parseRequest } from '../src/check.js';
+import { coreName, normalize, phonetic, searchKeys, significantWords } from '../site/js/core/normalize.js';
+import { nameSimilarity } from '../site/js/core/similarity.js';
+import { isLiveMark, rateCompany, rateMark, worst } from '../site/js/core/score.js';
+import { activityInCategory, categoryById, CATEGORIES } from '../site/js/core/categories.js';
+import { domainLabels, parseNicWhois, parseTlds } from '../worker/whois.js';
+import { rdapBaseFor } from '../worker/rdap.js';
 
 test('normalize strips accents, case, punctuation and dotted legal forms', () => {
   assert.equal(normalize('Café Tostado S.p.A.'), 'cafe tostado spa');
@@ -100,10 +99,8 @@ test('RDAP bootstrap lookup picks the https server for a TLD', () => {
   assert.equal(rdapBaseFor(boot, 'cl'), null);
 });
 
-test('request parsing trims input and keeps at most 5 safe TLDs, never .cl', () => {
-  const p = parseRequest(new URLSearchParams('name=  Café  &category=cafe&tlds=.com,io,cl,bad!,net,org,app,dev'));
-  assert.equal(p.name, 'Café');
-  assert.equal(p.category.id, 'cafe');
-  assert.deepEqual(p.tlds, ['com', 'io', 'net', 'org', 'app']);
-  assert.equal(parseRequest(new URLSearchParams('name=x&category=nope')).category, null);
+test('TLD list is trimmed to at most 5 safe TLDs, never .cl', () => {
+  assert.deepEqual(parseTlds('.com,io,cl,bad!,net,org,app,dev'), ['com', 'io', 'net', 'org', 'app']);
+  assert.deepEqual(parseTlds(undefined), ['com']);
+  assert.deepEqual(parseTlds(''), []);
 });

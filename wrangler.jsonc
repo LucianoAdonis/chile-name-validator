@@ -1,22 +1,19 @@
 {
-  // Cloudflare Worker config. See README "Deploy" for the one-time setup.
+  // The domain/web Worker. Runs on Cloudflare's free plan. See README "Deploy".
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "chile-name-validator",
-  "main": "src/worker.js",
+  "main": "worker/worker.js",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "public", "binding": "ASSETS" },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "chile-name-validator",
-      // Replace with the id printed by: npx wrangler d1 create chile-name-validator
-      "database_id": "00000000-0000-0000-0000-000000000000"
-    }
-  ],
-  // 20 checks per minute per visitor IP. Each check makes 1 to 3 WHOIS/RDAP calls.
+  // Local dev only: `npm run dev` also serves the site. Production serves it from GitHub Pages.
+  "assets": { "directory": "site", "binding": "ASSETS" },
+  // 20 checks per minute per visitor IP.
   "ratelimits": [
     { "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }
   ],
+  "vars": {
+    // Comma-separated origins allowed to call the Worker, e.g. "https://lucianoadonis.github.io".
+    "ALLOWED_ORIGINS": "*"
+  },
   "observability": { "enabled": true }
-  // Secret (optional): npx wrangler secret put BRAVE_API_KEY
+  // Optional secret for web search: npx wrangler secret put BRAVE_API_KEY
 }

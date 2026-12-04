@@ -24,3 +24,12 @@ export function domainLabels(core) {
   }
   return [...labels];
 }
+
+/** "com, .io,cl,bad!" -> ["com", "io"]: at most 5 safe TLDs, never .cl (always checked). */
+export function parseTlds(text) {
+  return String(text ?? 'com')
+    .split(',')
+    .map((t) => t.trim().toLowerCase().replace(/^\./, ''))
+    .filter((t) => /^[a-z]{2,24}$/.test(t) && t !== 'cl')
+    .slice(0, 5);
+}

@@ -3,3 +3,5 @@ build/
 .wrangler/
 .dev.vars
 *.log
+# Built by scripts/build-index (npm run index / index:sample); deployed by the Pages workflow
+site/index/

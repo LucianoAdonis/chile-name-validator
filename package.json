@@ -2,19 +2,19 @@
   "name": "chile-name-validator",
   "version": "0.1.0",
   "private": true,
-  "description": "Validate a business name in Chile: INAPI trademarks, SII companies, .cl and other domains, web presence.",
+  "description": "Validate a business name in Chile: INAPI trademarks, SII companies, .cl and other domains, web presence. Static site on GitHub Pages plus a free Cloudflare Worker.",
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "npm run index:sample && wrangler dev",
     "test": "node --test test/*.test.mjs",
-    "deploy": "wrangler deploy",
-    "db:init": "wrangler d1 execute DB --local --file schema.sql",
-    "db:init:remote": "wrangler d1 execute DB --remote --file schema.sql --yes",
-    "db:sample": "node test/fixtures/build-sample.mjs && scripts/import/load.sh build/sample-sql --local",
-    "import": "node scripts/import/run.mjs --source all",
-    "import:trial": "node scripts/import/run.mjs --source all --limit 2000"
+    "index": "node --max-old-space-size=6144 scripts/build-index/run.mjs",
+    "index:trial": "node scripts/build-index/run.mjs --limit 2000",
+    "index:sample": "node scripts/build-index/run.mjs --sample",
+    "deploy:worker": "wrangler deploy"
   },
   "devDependencies": {
     "wrangler": "^4.171.0"

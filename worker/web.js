@@ -1,9 +1,9 @@
-// Web presence (Brave Search API) and social handles (links only: no platform
-// offers an availability API, and probing profile pages breaks their terms).
-import { nameSimilarity } from '../match/similarity.js';
+// Web presence through the Brave Search API (needs the BRAVE_API_KEY secret).
+import { nameSimilarity } from '../site/js/core/similarity.js';
 
 export async function searchWeb(name, category, apiKey) {
-  const query = category ? `"${name}" ${category.label.split(/[ ,(]/)[0]}` : `"${name}"`;
+  const first = (category?.label ?? '').split(/[ ,(]/)[0];
+  const query = first ? `"${name}" ${first}` : `"${name}"`;
   const manual = `https://www.google.com/search?q=${encodeURIComponent(`"${name}" Chile`)}`;
   if (!apiKey) {
     return { level: 'unknown', hits: [], manual, note: 'Búsqueda web automática desactivada (falta BRAVE_API_KEY).' };
@@ -32,16 +32,4 @@ export async function searchWeb(name, category, apiKey) {
   } catch (err) {
     return { level: 'unknown', hits: [], manual, error: String(err.message ?? err) };
   }
-}
-
-export function socialLinks(handle) {
-  const h = encodeURIComponent(handle);
-  return [
-    { platform: 'Instagram', url: `https://www.instagram.com/${h}/` },
-    { platform: 'TikTok', url: `https://www.tiktok.com/@${h}` },
-    { platform: 'Facebook', url: `https://www.facebook.com/${h}` },
-    { platform: 'X', url: `https://x.com/${h}` },
-    { platform: 'LinkedIn', url: `https://www.linkedin.com/company/${h}/` },
-    { platform: 'YouTube', url: `https://www.youtube.com/@${h}` },
-  ];
 }

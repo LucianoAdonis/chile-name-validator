@@ -1,0 +1,63 @@
+name: Site (GitHub Pages)
+# Builds the trademark/company index and publishes the site with it.
+# The index is rebuilt on the 5th of each month (and on demand); code pushes
+# reuse that month's index from the cache, so they deploy in about a minute.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 6 5 * *'
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        description: 'Rebuild the index from the sources now'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - id: month
+        run: echo "key=index-$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - name: This month's index, if already built
+        id: cache
+        if: github.event_name == 'push'
+        uses: actions/cache/restore@v4
+        with: { path: site/index, key: '${{ steps.month.outputs.key }}', restore-keys: '${{ steps.month.outputs.key }}-' }
+      - name: Build the index from INAPI (datos.gob.cl) and the SII
+        if: steps.cache.outputs.cache-matched-key == ''
+        run: npm run index && du -sh site/index && find site/index -type f | wc -l
+      - name: Keep it for later pushes this month
+        if: steps.cache.outputs.cache-matched-key == ''
+        uses: actions/cache/save@v4
+        with: { path: site/index, key: '${{ steps.month.outputs.key }}-${{ github.run_id }}' }
+      - name: Point the page at the Worker
+        run: |
+          if [ -n "${{ vars.WORKER_URL }}" ]; then
+            echo "export const WORKER_URL = '${{ vars.WORKER_URL }}';" > site/js/config.js
+          else
+            echo "::warning::No WORKER_URL repository variable: domain and web checks will show 'Sin datos'. See README, Deploy."
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.deployment.outputs.page_url }}' }
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

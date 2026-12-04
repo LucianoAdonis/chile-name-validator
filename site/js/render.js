@@ -67,11 +67,9 @@ export function renderError(el, message) {
   el.innerHTML = `<article class="card"><p class="error">${esc(message)}</p></article>`;
 }
 
-export function renderStatus(el, status) {
-  const i = status?.index ?? {};
-  const day = (v) => (v ? new Date(v).toLocaleDateString('es-CL') : null);
-  const parts = [];
-  if (i.marks_loaded) parts.push(`marcas al ${day(i.marks_loaded)}`);
-  if (i.companies_loaded) parts.push(`empresas al ${day(i.companies_loaded)}`);
-  el.textContent = parts.length ? ` Índice: ${parts.join(', ')}.` : '';
+export function renderStatus(el, meta) {
+  if (!meta?.built) return;
+  const n = (v) => Number(v ?? 0).toLocaleString('es-CL');
+  const sample = meta.sample ? ' (datos de ejemplo)' : '';
+  el.textContent = ` Índice del ${new Date(meta.built).toLocaleDateString('es-CL')}: ${n(meta.marks?.rows)} marcas y ${n(meta.companies?.rows)} empresas${sample}.`;
 }
