@@ -25,7 +25,7 @@ export async function checkRdap(domain, bootstrap) {
     const base = rdapBaseFor(bootstrap, tld);
     if (!base) return { domain, status: 'unknown', via: 'rdap', error: `.${tld} has no RDAP server` };
     const url = `${base.replace(/\/$/, '')}/domain/${domain}`;
-    const res = await fetch(url, { headers: { accept: 'application/rdap+json' }, redirect: 'follow' });
+    const res = await fetch(url, { headers: { accept: 'application/rdap+json', 'user-agent': 'valida-tu-nombre (+https://nombre.neorgon.org)' }, redirect: 'follow' });
     if (res.status === 404) return { domain, status: 'not-registered', via: 'rdap' };
     if (res.ok) return { domain, status: 'registered', via: 'rdap' };
     return { domain, status: 'unknown', via: 'rdap', error: `HTTP ${res.status}` };

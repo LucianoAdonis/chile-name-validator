@@ -41,7 +41,7 @@ export async function checkCl(domain) {
 
 // Registries with no usable RDAP from Cloudflare (none published, or they refuse
 // Cloudflare's network): ask their WHOIS on port 43 instead, as for .cl.
-export const WHOIS_FALLBACK = { io: 'whois.nic.io', co: 'whois.nic.co', lat: 'whois.nic.lat', shop: 'whois.nic.shop', ai: 'whois.nic.ai' };
+export const WHOIS_FALLBACK = { io: 'whois.nic.io', co: 'whois.registry.co', lat: 'whois.nic.lat', ai: 'whois.nic.ai' };
 
 export async function checkWhois(domain) {
   const hostname = WHOIS_FALLBACK[domain.split('.').pop()];
