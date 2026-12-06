@@ -8,7 +8,8 @@ import { createRubroPicker } from './rubros.js';
 // .cl is always checked. Then what Chilean companies use most, on by default, and a
 // few common alternatives off. The Worker takes at most 10.
 const TLDS = ['com', 'net', 'org', 'io', 'ai'];
-const MORE_TLDS = ['co', 'lat', 'app', 'store', 'shop'];
+// .shop is left out: its registry blocks lookups from Cloudflare, so it could only ever say "Sin respuesta".
+const MORE_TLDS = ['co', 'lat', 'app', 'store'];
 
 const $ = (id) => document.getElementById(id);
 const form = $('check-form');
