@@ -6,7 +6,7 @@ export function parseNicWhois(text) {
   const t = String(text ?? '').toLowerCase();
   if (!t.trim()) return 'unknown';
   if (/no entries found|no se encontr|no existe|not found|no match/.test(t)) return 'available';
-  if (/registrant|titular|expiration date|fecha de expiraci|creation date|fecha de creaci|name server|servidores de nombre/.test(t)) {
+  if (/registrant|registrar:|registry domain id|domain status|titular|expiration date|fecha de expiraci|creation date|fecha de creaci|name server|servidores de nombre/.test(t)) {
     return 'registered';
   }
   return 'unknown';

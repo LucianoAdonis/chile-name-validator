@@ -6,7 +6,7 @@
 // deploy path for the page and the index (the Pages workflow) and no CORS.
 import { coreName } from '../site/js/core/normalize.js';
 import { domainLabels, parseTlds } from './whois.js';
-import { checkCl } from './whois-socket.js';
+import { checkCl, checkWhois } from './whois-socket.js';
 import { checkRdap, loadBootstrap } from './rdap.js';
 import { searchWeb } from './web.js';
 
@@ -49,7 +49,12 @@ async function domains(name, tlds) {
   const bootstrap = tlds.length ? await loadBootstrap().catch(() => undefined) : undefined;
   const [cl, others] = await Promise.all([
     Promise.all(labels.map((l) => checkCl(`${l}.cl`))),
-    Promise.all(tlds.map((t) => checkRdap(`${primary}.${t}`, bootstrap))),
+    Promise.all(
+      tlds.map(async (t) => {
+        const rdap = await checkRdap(`${primary}.${t}`, bootstrap);
+        return rdap.status === 'unknown' ? ((await checkWhois(rdap.domain)) ?? rdap) : rdap;
+      }),
+    ),
   ]);
   // Only the main .cl sets the light: a taken .cl is a real cost, a taken .com is common.
   const s = cl[0].status;

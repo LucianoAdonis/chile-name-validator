@@ -128,3 +128,9 @@ test('costs: 3 UTM per main class, a free .cl adds a year with IVA, a taken one 
   assert.equal(free.total, 210000 + Math.round(9990 * 1.19));
   assert.equal(estimateCosts(categoryById('software'), utm, true).total, 210000);
 });
+
+test('generic WHOIS answers from other registries are read too', () => {
+  assert.equal(parseNicWhois('NOT FOUND'), 'available');
+  assert.equal(parseNicWhois('Domain not found.'), 'available');
+  assert.equal(parseNicWhois('Domain Name: google.io\nRegistry Domain ID: abc\nRegistrar: MarkMonitor'), 'registered');
+});

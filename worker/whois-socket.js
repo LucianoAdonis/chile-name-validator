@@ -38,3 +38,18 @@ export async function checkCl(domain) {
     return { domain, status: 'unknown', via: 'whois.nic.cl', error: String(err.message ?? err) };
   }
 }
+
+// Registries with no usable RDAP from Cloudflare (none published, or they refuse
+// Cloudflare's network): ask their WHOIS on port 43 instead, as for .cl.
+export const WHOIS_FALLBACK = { io: 'whois.nic.io', co: 'whois.nic.co', lat: 'whois.nic.lat', shop: 'whois.nic.shop', ai: 'whois.nic.ai' };
+
+export async function checkWhois(domain) {
+  const hostname = WHOIS_FALLBACK[domain.split('.').pop()];
+  if (!hostname) return null;
+  try {
+    const status = parseNicWhois(await whoisQuery(domain, { hostname, port: 43 }));
+    return { domain, status: status === 'available' ? 'not-registered' : status, via: hostname };
+  } catch (err) {
+    return { domain, status: 'unknown', via: hostname, error: String(err.message ?? err) };
+  }
+}
