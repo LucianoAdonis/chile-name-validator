@@ -26,6 +26,7 @@ export const DESCRIPTIVE = new Set([
   'consultora', 'consultoria', 'store', 'tienda', 'shop', 'market', 'food', 'foods', 'alimentos', 'cafe',
   'restaurant', 'restaurante', 'bar', 'spa', 'travel', 'tours', 'turismo', 'design', 'diseno', 'media',
   'marketing', 'agencia', 'group', 'global', 'solutions', 'soluciones', 'sur', 'norte', 'online', 'app',
+  'cafeteria', 'coffee', 'tostaduria', 'panaderia', 'pasteleria', 'boutique', 'servicios', 'chile', 'express',
 ]);
 
 /** Lowercase, strip accents and punctuation, collapse spaces. "Café Tostado S.p.A." -> "cafe tostado spa" */

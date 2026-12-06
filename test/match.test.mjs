@@ -44,6 +44,9 @@ test('name similarity ranks identical, sound-alike, contained and unrelated name
   assert.ok(nameSimilarity('Kumelen', 'Kumelén Tecnología SpA') >= 0.92, 'descriptive extra words barely count');
   assert.ok(nameSimilarity('Kumelen', 'Kumelen Rayen Antu') < 0.9, 'distinctive extra words count');
   assert.ok(nameSimilarity('Kumelen', 'Renolit') < 0.7);
+  assert.ok(nameSimilarity('Kafe Tostado', 'XO CAFE') < 0.75, 'sharing only a generic word stays below the amber line');
+  assert.ok(nameSimilarity('Kafe Tostado', 'Café Q') < 0.75);
+  assert.ok(nameSimilarity('Kafe Tostado', 'CAFE TOSTADO SPA') >= 0.9);
 });
 
 test('marks: live, same-class, near-identical is red; dead marks never block', () => {

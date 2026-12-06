@@ -47,8 +47,12 @@ export function nameSimilarity(candidate, existing) {
   if (!a || !b) return 0;
   if (a === b) return 1;
 
-  const spelling = jaroWinkler(a.replace(/ /g, ''), b.replace(/ /g, ''));
-  const sound = jaroWinkler(phonetic(a), phonetic(b));
+  // Compare spelling and sound on the distinctive part when both names have one:
+  // "Kafe Tostado" vs "Café Q" is "tostado" vs "q", not "kafetostado" vs "kafek".
+  const strip = (s) => s.split(' ').filter((w) => !DESCRIPTIVE.has(w)).join('');
+  const [da, db] = strip(a) && strip(b) ? [strip(a), strip(b)] : [a.replace(/ /g, ''), b.replace(/ /g, '')];
+  const spelling = jaroWinkler(da, db);
+  const sound = jaroWinkler(phonetic(da), phonetic(db));
 
   const ra = significantWords(a);
   const rb = significantWords(b);
@@ -62,7 +66,11 @@ export function nameSimilarity(candidate, existing) {
     // longer name with extra distinctive words is a little less likely to be
     // confused. Descriptive extras ("tecnologia", "store") do not count.
     const extra = longRaw.filter((w, i) => !short.includes(long[i]) && !DESCRIPTIVE.has(w)).length;
-    containment = hits === short.length ? Math.max(0.75, 0.95 - 0.05 * extra) : (0.6 * hits) / long.length;
+    // Sharing only generic words ("Café" in "XO Café" vs "Kafe Tostado") is not a
+    // conflict: INAPI does not let anyone own the word café.
+    const distinctive = shortRaw.some((w, i) => long.includes(short[i]) && !DESCRIPTIVE.has(w));
+    if (hits === short.length && distinctive) containment = Math.max(0.75, 0.95 - 0.05 * extra);
+    else containment = (0.6 * hits) / long.length;
   }
 
   return Math.min(1, Math.max(spelling * 0.97, sound * 0.95, containment));
