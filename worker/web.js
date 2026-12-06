@@ -6,7 +6,7 @@ export async function searchWeb(name, category, apiKey) {
   const query = first ? `"${name}" ${first}` : `"${name}"`;
   const manual = `https://www.google.com/search?q=${encodeURIComponent(`"${name}" Chile`)}`;
   if (!apiKey) {
-    return { level: 'unknown', hits: [], manual, note: 'Búsqueda web automática desactivada (falta BRAVE_API_KEY).' };
+    return { level: 'unknown', hits: [], manual, note: 'La búsqueda web automática no está activada.' };
   }
   try {
     const url = new URL('https://api.search.brave.com/res/v1/web/search');

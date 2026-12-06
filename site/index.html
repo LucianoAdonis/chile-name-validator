@@ -4,45 +4,74 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Valida tu nombre: marcas INAPI, empresas SII y dominios .cl</title>
-  <meta name="description" content="Antes de casarte con un nombre para tu negocio en Chile, revisa marcas registradas en INAPI, empresas en el SII, el dominio .cl y la presencia web, en tu mismo rubro.">
+  <meta name="description" content="Antes de casarte con un nombre para tu negocio, revisa en un minuto si ya hay una marca en INAPI, una empresa en el SII o un dominio .cl con ese nombre en tu rubro, y cuánto sale asegurarlo.">
+  <meta property="og:title" content="Valida tu nombre: ¿está libre en Chile?">
+  <meta property="og:description" content="Marcas INAPI, empresas SII, dominio .cl y redes, en tu rubro. Y cuánto sale asegurarlo.">
+  <meta name="theme-color" content="#0b2a6f">
+  <link rel="canonical" href="https://nombre.neorgon.org/">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23177245'/%3E%3Cpath d='M9 16l5 5 9-10' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b2a6f'/%3E%3Cpath d='M16 5l3.2 7.6 8.2.7-6.2 5.4 1.9 8L16 22.4 8.9 26.7l1.9-8-6.2-5.4 8.2-.7z' fill='%23fff'/%3E%3C/svg%3E">
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <h1>Valida tu nombre</h1>
-    <p class="lead">Revisa si un nombre ya está tomado en Chile, en tu mismo rubro: marcas en INAPI, empresas en el SII, el dominio .cl y la web.</p>
+  <header class="hero">
+    <nav class="topbar">
+      <a class="brand" href="./" aria-label="Valida tu nombre, inicio"><span class="star" aria-hidden="true">★</span>Valida tu <span class="tld">nombre</span></a>
+      <a class="topbar-link" href="#como-funciona">Cómo funciona</a>
+    </nav>
+    <div class="hero-copy">
+      <p class="eyebrow">Antes del logo, el pendón y las tarjetas</p>
+      <h1>¿Tu nombre está libre, o ya <em>tiene dueño</em>?</h1>
+      <p class="lead">Revisamos en un minuto las marcas de INAPI, las empresas del SII, el dominio .cl y la web, en tu mismo rubro. Y te decimos cuánto sale asegurarlo, antes de que te salga caro.</p>
+    </div>
+    <svg class="andes" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 120V92l70-38 52 26 88-62 64 40 46-22 96 58 70-44 58 30 92-70 76 52 52-24 90 60 70-36 64 28 96-66 72 46 44-18 100 62v28z" fill="var(--paper)"/>
+      <path d="M210 18l-22 15 12-2 10 8 9-8 13 3zM562 26l-24 18 13-3 11 9 10-9 14 4zM948 22l-22 16 12-2 10 8 10-8 12 3z" fill="var(--snow)" opacity=".9"/>
+    </svg>
   </header>
 
   <main>
-    <form id="check-form" class="card" autocomplete="off">
-      <label for="name">Nombre que quieres usar</label>
-      <input id="name" name="name" required minlength="2" maxlength="80" placeholder="Ej: Kumelen" autofocus>
+    <form id="check-form" class="card form" autocomplete="off" novalidate>
+      <label class="field-label" for="name"><span class="step">1</span> El nombre que te gusta</label>
+      <input id="name" name="name" class="name-input" required minlength="2" maxlength="80" placeholder="Ej: Kumelen, Taim, Café Cerro Alegre" autofocus>
 
-      <label for="category">¿A qué se dedica el negocio?</label>
-      <select id="category" name="category" required>
-        <option value="">Elige un rubro</option>
-      </select>
+      <fieldset class="rubros">
+        <legend class="field-label"><span class="step">2</span> ¿En qué rubro? <span class="hint">Marca uno o varios</span></legend>
+        <input id="rubro-filter" class="rubro-filter" type="search" placeholder="Filtrar: café, ropa, software…" aria-label="Filtrar rubros">
+        <div id="rubro-list" class="chips" role="group" aria-label="Rubros"></div>
+        <p id="rubro-count" class="hint" aria-live="polite"></p>
+      </fieldset>
 
       <details class="more">
-        <summary>Otros dominios a revisar</summary>
+        <summary>Revisar también otros dominios (.com, .io…)</summary>
         <label for="tlds">Extensiones, separadas por coma (máximo 5)</label>
         <input id="tlds" name="tlds" value="com" placeholder="com, io, app">
       </details>
 
-      <button type="submit">Revisar nombre</button>
+      <p id="form-error" class="error" role="alert" hidden></p>
+      <button type="submit" class="go"><span class="step">3</span> ¿Está libre?</button>
     </form>
 
     <section id="result" aria-live="polite"></section>
+
+    <section id="como-funciona" class="how">
+      <h2>Cómo funciona</h2>
+      <ol class="how-list">
+        <li><strong>Marcas en INAPI.</strong> Si alguien tiene una marca vigente casi igual en una clase de tu rubro, INAPI te la rechaza y te pueden pedir que dejes de usar el nombre.</li>
+        <li><strong>Empresas en el SII.</strong> Otra empresa activa con el mismo nombre y giro no te impide constituir la tuya, pero confunde a clientes y suele terminar en conflicto.</li>
+        <li><strong>Dominio .cl.</strong> Lo consultamos directo en NIC Chile. Si está tomado, comprarlo después puede salir mucho más caro que el registro.</li>
+        <li><strong>Web y redes.</strong> Un Instagram o una web con tu nombre no te quita derechos, pero te quita visibilidad.</li>
+      </ol>
+      <p class="hint">Es una revisión orientativa con datos públicos, no asesoría legal. Antes de inscribir, confirma en <a href="https://buscadormarcas.inapi.cl/Marca/BuscarMarca.aspx" rel="noopener">INAPI</a> o con un abogado.</p>
+    </section>
   </main>
 
   <footer class="site-footer">
-    <p>Resultado orientativo, no es asesoría legal. Antes de inscribir una marca, confirma en
-      <a href="https://buscadormarcas.inapi.cl/Marca/BuscarMarca.aspx" rel="noopener">INAPI</a> o con un abogado.
-      Datos: INAPI vía <a href="https://datos.gob.cl/dataset/registros-de-marcas" rel="noopener">datos.gob.cl</a> (CC0),
-      <a href="https://www.sii.cl/sobre_el_sii/nominapersonasjuridicas.html" rel="noopener">nóminas del SII</a>, NIC Chile y RDAP.
-      <span id="index-status"></span></p>
+    <p><span class="star" aria-hidden="true">★</span> Hecho en Chile con datos abiertos:
+      INAPI vía <a href="https://datos.gob.cl/dataset/registros-de-marcas" rel="noopener">datos.gob.cl</a> (CC0),
+      <a href="https://www.sii.cl/sobre_el_sii/nominapersonasjuridicas.html" rel="noopener">nóminas del SII</a>,
+      NIC Chile y RDAP. <span id="index-status"></span>
+      <a href="https://github.com/LucianoAdonis/chile-name-validator" rel="noopener">Código abierto</a>.</p>
   </footer>
 </body>
 </html>

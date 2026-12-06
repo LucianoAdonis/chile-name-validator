@@ -5,6 +5,7 @@ import { coreName, DESCRIPTIVE, significantWords } from './core/normalize.js';
 import { worst } from './core/score.js';
 import { searchCompanies, searchMarks } from './search.js';
 import { fetchDomains, fetchWeb } from './api.js';
+import { currentUtm, estimateCosts } from './costs.js';
 
 async function safe(fn) {
   try {
@@ -30,12 +31,15 @@ export async function runCheck({ name, category, tlds }) {
   const core = coreName(name);
   const handle = core.replace(/ /g, '');
 
-  const [trademarks, companies, domains, web] = await Promise.all([
+  const [trademarks, companies, domains, web, utm] = await Promise.all([
     safe(() => searchMarks(name, category)),
     safe(() => searchCompanies(name, category)),
     safe(() => fetchDomains(name, tlds)),
     safe(() => fetchWeb(name, category?.label ?? '')),
+    currentUtm(),
   ]);
+  // No search key on the Worker is a setting, not a failure: the page offers a manual search.
+  if (web.level === 'unknown' && !web.error) web.level = 'manual';
   web.manual ??= `https://www.google.com/search?q=${encodeURIComponent(`"${name}" Chile`)}`;
   domains.cl ??= [];
   domains.others ??= [];
@@ -60,6 +64,8 @@ export async function runCheck({ name, category, tlds }) {
     domains,
     web,
     social: handle ? socialLinks(handle) : [],
+    handle,
+    costs: estimateCosts(category, utm, domains.cl[0]?.status === 'registered'),
     links: {
       inapi: 'https://buscadormarcas.inapi.cl/Marca/BuscarMarca.aspx',
       combined: 'https://www.registrodeempresasysociedades.cl/MarcaDominio.aspx',

@@ -104,3 +104,23 @@ test('TLD list is trimmed to at most 5 safe TLDs, never .cl', () => {
   assert.deepEqual(parseTlds(undefined), ['com']);
   assert.deepEqual(parseTlds(''), []);
 });
+
+test('several rubros merge into one: union of classes and activity codes, one main class each', async () => {
+  const { mergeCategories, mainClasses } = await import('../site/js/core/categories.js');
+  const m = mergeCategories(['cafe', 'restaurante', 'nope']);
+  assert.ok(m.nice.includes(30) && m.nice.includes(43));
+  assert.ok(activityInCategory('561000', m) && activityInCategory('107900', m));
+  assert.deepEqual(mainClasses(m), [30, 43]);
+  assert.equal(mergeCategories(['software']).id, 'software');
+  assert.equal(mergeCategories([]), null);
+  assert.ok(CATEGORIES.every((c) => c.icon && c.short), 'every rubro has an icon and a short label');
+});
+
+test('costs: 3 UTM per main class, a free .cl adds a year with IVA, a taken one adds nothing', async () => {
+  const { estimateCosts } = await import('../site/js/costs.js');
+  const utm = { value: 70000, date: '2026-12-01' };
+  const free = estimateCosts(categoryById('software'), utm, false);
+  assert.equal(free.items[0].amount, 210000);
+  assert.equal(free.total, 210000 + Math.round(9990 * 1.19));
+  assert.equal(estimateCosts(categoryById('software'), utm, true).total, 210000);
+});

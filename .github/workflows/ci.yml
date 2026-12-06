@@ -16,7 +16,7 @@ jobs:
       - name: Worker answers locally
         run: |
           npm run index:sample
-          npx wrangler dev --port 8787 > dev.log 2>&1 &
+          npx wrangler dev --env dev --port 8787 > dev.log 2>&1 &
           for i in $(seq 1 60); do curl -sf localhost:8787/index/meta.json > /dev/null && break; sleep 1; done
           curl -sf "localhost:8787/api/domains?name=Kumelen&tlds=com" | tee domains.json
           node -e "const r=require('./domains.json'); if (!r.cl || r.cl[0].domain!=='kumelen.cl') process.exit(1)"

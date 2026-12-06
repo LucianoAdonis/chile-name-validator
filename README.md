@@ -58,22 +58,27 @@ With real data: `npm run index:trial` (2,000 rows per INAPI file plus 2,000 comp
 
 ## Deploy (one time)
 
+Live at **https://nombre.neorgon.org**. GitHub Pages publishes the page and the index; the
+Worker answers on `nombre.neorgon.org`, runs `/api/*` and proxies every other path from Pages
+(`PAGES_ORIGIN` in `wrangler.jsonc`), cached at the edge. So the page and the index have one
+deploy path (the Pages workflow), the API is same-origin, and the 105,000 index files never
+hit the Workers static-assets limit (20,000 free, 100,000 paid).
+
 1. **Pages:** the repository must be public (free GitHub Pages). In Settings > Pages, set
    Source to "GitHub Actions". The first run of the "Site (GitHub Pages)" workflow builds the index
    (20 to 40 minutes) and publishes the site.
-2. **Worker** (free Cloudflare account):
-   `npx wrangler login`, then `npx wrangler deploy`. Note the `https://chile-name-validator.<you>.workers.dev` URL it prints.
-3. In GitHub, Settings > Secrets and variables > Actions:
-   - variable `WORKER_URL` = that workers.dev URL (no trailing slash), so the page knows where to ask;
-   - optional secrets `CLOUDFLARE_API_TOKEN` (template "Edit Cloudflare Workers") and
-     `CLOUDFLARE_ACCOUNT_ID`, so pushes redeploy the Worker automatically.
-4. Lock the Worker to your site: set `ALLOWED_ORIGINS` in `wrangler.jsonc` to your Pages origin
-   (for example `https://lucianoadonis.github.io`) and deploy again.
-5. Optional web search: get a key at https://brave.com/search/api/ and run
-   `npx wrangler secret put BRAVE_API_KEY`. Without it the page shows a "Buscar en Google" link.
+2. **Worker** (free Cloudflare account that holds the `neorgon.org` zone):
+   `npx wrangler login`, then `npx wrangler deploy`. The `routes` entry makes `nombre.neorgon.org`
+   a Workers custom domain, so Cloudflare creates its DNS record and certificate.
+3. Optional: secrets `CLOUDFLARE_API_TOKEN` (template "Edit Cloudflare Workers") and
+   `CLOUDFLARE_ACCOUNT_ID` in GitHub, so pushes that touch `worker/` redeploy the Worker.
+4. Optional web search: get a key at https://brave.com/search/api/ and run
+   `npx wrangler secret put BRAVE_API_KEY`. Without it the page offers a "Buscar en Google" link.
 
-Free-plan limits that matter: Cloudflare Workers 100,000 requests a day (one check = 2 requests,
-cached 6 hours); GitHub Pages 1 GB site and 100 GB a month of transfer.
+`npm run dev` runs the Worker with `--env dev`, which serves `site/` and the sample index locally.
+
+Free-plan limits that matter: Cloudflare Workers 100,000 requests a day (every proxied file counts: a visit
+with one check is about 20); GitHub Pages 1 GB site and 100 GB a month of transfer.
 
 ## Maintaining it
 
