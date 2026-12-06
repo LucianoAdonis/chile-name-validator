@@ -1,5 +1,5 @@
 // The rubro combobox: type to see matching rubros, Enter or click to pick, picks become
-// removable tokens. Nothing is listed until you type, so the form stays short.
+// removable tokens. Focusing the empty field lists them all.
 const fold = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -15,14 +15,14 @@ export function createRubroPicker({ categories, input, options, picked, onChange
   };
 
   function show() {
+    // Empty field: the whole list, so you can browse without knowing the names.
     const q = fold(input.value.trim());
-    if (!q) return close();
     // Best first: the short name starts with what you typed, then contains it, then the long label does.
-    const rank = (c) => (fold(c.short).startsWith(q) ? 0 : fold(c.short).includes(q) ? 1 : fold(c.label).includes(q) ? 2 : 9);
+    const rank = (c) => (!q ? 0 : fold(c.short).startsWith(q) ? 0 : fold(c.short).includes(q) ? 1 : fold(c.label).includes(q) ? 2 : 9);
     matches = categories
       .filter((c) => !chosen.includes(c.id) && rank(c) < 9)
       .sort((a, b) => rank(a) - rank(b))
-      .slice(0, 8);
+      .slice(0, q ? 8 : categories.length);
     active = 0;
     options.innerHTML = matches.length
       ? matches.map((c, i) => `<li id="opt-${c.id}" role="option" data-id="${c.id}" aria-selected="${i === active}">${esc(c.short)}<small>${esc(c.label === c.short ? '' : c.label)}</small></li>`).join('')
@@ -56,6 +56,7 @@ export function createRubroPicker({ categories, input, options, picked, onChange
 
   input.addEventListener('input', show);
   input.addEventListener('focus', show);
+  input.addEventListener('click', show);
   input.addEventListener('blur', () => setTimeout(close, 120));
   input.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {

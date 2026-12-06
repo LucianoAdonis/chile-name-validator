@@ -5,7 +5,10 @@ import { indexMeta } from './search.js';
 import { renderError, renderLoading, renderReport, renderStatus } from './render.js';
 import { createRubroPicker } from './rubros.js';
 
-const TLDS = ['com', 'io', 'org', 'ai', 'net']; // .cl is always checked; the Worker takes at most 5 more
+// .cl is always checked. Then what Chilean companies use most, on by default, and a
+// few common alternatives off. The Worker takes at most 10.
+const TLDS = ['com', 'net', 'org', 'io', 'ai'];
+const MORE_TLDS = ['co', 'lat', 'app', 'store', 'shop'];
 
 const $ = (id) => document.getElementById(id);
 const form = $('check-form');
@@ -17,14 +20,23 @@ const picker = createRubroPicker({ categories: CATEGORIES, input: $('rubro-input
 
 $('tld-list').innerHTML =
   '<label class="toggle"><input type="checkbox" checked disabled><span>.cl</span></label>' +
-  TLDS.map((t) => `<label class="toggle"><input type="checkbox" name="tld" value="${t}" checked><span>.${t}</span></label>`).join('');
+  [...TLDS.map((t) => [t, true]), ...MORE_TLDS.map((t) => [t, false])]
+    .map(([t, on]) => `<label class="toggle"><input type="checkbox" name="tld" value="${t}"${on ? ' checked' : ''}><span>.${t}</span></label>`)
+    .join('');
 const tlds = () => [...form.querySelectorAll('input[name=tld]:checked')].map((i) => i.value);
 
 document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => $(b.dataset.open).showModal()));
 // A click on the backdrop closes the dialog.
 document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => e.target === d && d.close()));
 
-indexMeta().then((meta) => renderStatus($('index-status'), meta)).catch(() => {});
+indexMeta()
+  .then((meta) => {
+    renderStatus($('index-status'), meta);
+    const short = (n) => (n >= 1e6 ? `${(n / 1e6).toLocaleString('es-CL', { maximumFractionDigits: 1 })} millones` : n >= 1e3 ? `${Math.round(n / 1e3)} mil` : String(n));
+    if (meta?.marks?.rows) $('count-marks').textContent = short(meta.marks.rows);
+    if (meta?.companies?.rows) $('count-companies').textContent = short(meta.companies.rows);
+  })
+  .catch(() => {});
 
 function fail(message, focus) {
   formError.textContent = message;

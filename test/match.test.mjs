@@ -102,8 +102,9 @@ test('RDAP bootstrap lookup picks the https server for a TLD', () => {
   assert.equal(rdapBaseFor(boot, 'cl'), null);
 });
 
-test('TLD list is trimmed to at most 5 safe TLDs, never .cl', () => {
-  assert.deepEqual(parseTlds('.com,io,cl,bad!,net,org,app,dev'), ['com', 'io', 'net', 'org', 'app']);
+test('TLD list is trimmed to at most 10 safe TLDs, never .cl', () => {
+  assert.deepEqual(parseTlds('.com,io,cl,bad!,net,org,app,dev'), ['com', 'io', 'net', 'org', 'app', 'dev']);
+  assert.equal(parseTlds('a1,com,io,net,org,app,dev,ai,co,lat,shop,store,online').length, 10);
   assert.deepEqual(parseTlds(undefined), ['com']);
   assert.deepEqual(parseTlds(''), []);
 });

@@ -25,11 +25,14 @@ export function domainLabels(core) {
   return [...labels];
 }
 
-/** "com, .io,cl,bad!" -> ["com", "io"]: at most 5 safe TLDs, never .cl (always checked). */
+/** "com, .io,cl,bad!" -> ["com", "io"]: at most MAX_TLDS safe TLDs, never .cl (always checked). */
+// Each extension is one RDAP lookup; 10 keeps a check well under the free plan's 50 subrequests.
+export const MAX_TLDS = 10;
+
 export function parseTlds(text) {
   return String(text ?? 'com')
     .split(',')
     .map((t) => t.trim().toLowerCase().replace(/^\./, ''))
     .filter((t) => /^[a-z]{2,24}$/.test(t) && t !== 'cl')
-    .slice(0, 5);
+    .slice(0, MAX_TLDS);
 }

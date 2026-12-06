@@ -50,7 +50,7 @@ const DOMAIN_TEXT = { available: 'Disponible', registered: 'Tomado', 'not-regist
 const DOMAIN_LEVEL = { available: 'green', 'not-registered': 'green', registered: 'amber', unknown: 'unknown' };
 const domainLink = (d) => (d.domain.endsWith('.cl') ? `https://www.nic.cl/registry/Whois.do?d=${encodeURIComponent(d.domain)}` : `https://lookup.icann.org/es/lookup?name=${encodeURIComponent(d.domain)}`);
 const domainHtml = (d) => `<a class="title" href="${esc(domainLink(d))}" target="_blank" rel="noopener nofollow">${esc(d.domain)} ↗</a><span class="status ${DOMAIN_LEVEL[d.status]}"${d.error ? ` title="${esc(d.error)}"` : ''}>${DOMAIN_TEXT[d.status] ?? esc(d.status)}</span>
-  ${d.status === 'unknown' ? `<span class="meta">No respondió; ábrelo en ${d.domain.endsWith('.cl') ? 'NIC Chile' : 'ICANN'}.</span>` : ''}`;
+  ${d.status === 'unknown' && d.domain.endsWith('.cl') ? '<span class="meta">NIC Chile no respondió; ábrelo con el enlace.</span>' : ''}`;
 
 const webHtml = (w) => `<a class="title" href="${esc(w.url)}" rel="noopener nofollow" target="_blank">${esc(w.title)}</a><span class="meta">${esc(w.url)} · ${pct(w.similarity)}</span>`;
 
@@ -91,17 +91,20 @@ export function renderReport(el, r) {
       <p>${esc(text)} Rubro: ${esc(r.category?.label ?? 'sin rubro')}, clases Niza ${esc(r.category?.nice.join(', ') ?? '-')}.</p>
       <ul class="tally">${board.map(([k, l, id]) => `<li class="${esc(l)}"><a href="#${id}"><b>${esc(k)}</b> <span>${LABEL[l] ?? esc(l)}</span></a></li>`).join('')}</ul>
     </div>
+    <div class="report-grid"><div class="report-main">
     ${section({ id: 'sec-marcas', title: 'Marcas en INAPI', why: 'Una marca vigente casi igual en tu rubro bloquea tu inscripción.', block: r.trademarks,
       body: hitList(r.trademarks.hits, markHtml, 'No hay marcas vigentes parecidas.') + links([['Confirmar en INAPI', r.links.inapi]]) })}
     ${section({ id: 'sec-empresas', title: 'Empresas en el SII', why: 'Empresas activas con nombre parecido y el mismo giro.', block: r.companies,
       body: hitList(r.companies.hits, companyHtml, 'No hay empresas con nombre parecido.') })}
-    ${section({ id: 'sec-dominios', title: 'Dominios', why: 'El .cl se consulta directo en NIC Chile.', block: r.domains,
-      body: hitList(domains, domainHtml, 'Sin resultado automático.') + links([['Ver en NIC Chile', r.links.nic], ['Consulta oficial marca + dominio', r.links.combined]]) })}
     ${section({ id: 'sec-web', title: 'Presencia web', why: 'Sitios que ya usan el nombre.', block: r.web,
       body: hitList(r.web.hits?.slice(0, 6), webHtml, r.web.level === 'manual' ? 'Búscalo en Google con un clic:' : 'Sin resultados parecidos.') + links([['Buscar en Google', r.web.manual]]) })}
     ${section({ id: 'sec-redes', title: 'Redes sociales', why: 'Ninguna red deja consultar si un usuario está libre, así que te dejamos los enlaces listos.', block: { level: 'manual' },
       body: `<p class="why">Abre cada uno: si aparece un perfil, <span class="handle">@${esc(r.handle)}</span> ya está tomado.</p>` + links(r.social.map((s) => [s.platform, s.url])) })}
+    </div><aside class="report-aside">
+    ${section({ id: 'sec-dominios', title: 'Dominios', why: 'El .cl se consulta directo en NIC Chile.', block: r.domains,
+      body: hitList(domains, domainHtml, 'Sin resultado automático.') + links([['Ver en NIC Chile', r.links.nic], ['Consulta oficial marca + dominio', r.links.combined]]) })}
     ${costsHtml(r.costs)}
+    </aside></div>
     <p class="share">Revisado el ${esc(new Date(r.checkedAt).toLocaleString('es-CL'))}. <button type="button" data-share>Copiar enlace</button></p>`;
   el.querySelector('[data-share]')?.addEventListener('click', async (e) => {
     await navigator.clipboard?.writeText(location.href).catch(() => {});
