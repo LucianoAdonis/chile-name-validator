@@ -4,74 +4,93 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Valida tu nombre: marcas INAPI, empresas SII y dominios .cl</title>
-  <meta name="description" content="Antes de casarte con un nombre para tu negocio, revisa en un minuto si ya hay una marca en INAPI, una empresa en el SII o un dominio .cl con ese nombre en tu rubro, y cuánto sale asegurarlo.">
+  <meta name="description" content="Antes de casarte con un nombre para tu negocio, revisa en un minuto si ya hay una marca en INAPI, una empresa en el SII o un dominio con ese nombre en tu rubro, y cuánto sale asegurarlo.">
   <meta property="og:title" content="Valida tu nombre: ¿está libre en Chile?">
-  <meta property="og:description" content="Marcas INAPI, empresas SII, dominio .cl y redes, en tu rubro. Y cuánto sale asegurarlo.">
-  <meta name="theme-color" content="#0b2a6f">
+  <meta property="og:description" content="Marcas INAPI, empresas SII, dominios y redes, en tu rubro. Y cuánto sale asegurarlo.">
+  <meta name="theme-color" content="#1b2f5e">
   <link rel="canonical" href="https://nombre.neorgon.org/">
+  <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b2a6f'/%3E%3Cpath d='M16 5l3.2 7.6 8.2.7-6.2 5.4 1.9 8L16 22.4 8.9 26.7l1.9-8-6.2-5.4 8.2-.7z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b2f5e'/%3E%3Ccircle cx='14' cy='14' r='7.5' fill='none' stroke='%23f4efe4' stroke-width='2.6'/%3E%3Cpath d='M19.6 19.6l6 6' stroke='%23f4efe4' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M10.6 14.2l2.4 2.4 4.3-4.8' fill='none' stroke='%237fd1a3' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
   <header class="hero">
     <nav class="topbar">
-      <a class="brand" href="./" aria-label="Valida tu nombre, inicio"><span class="star" aria-hidden="true">★</span>Valida tu <span class="tld">nombre</span></a>
-      <a class="topbar-link" href="#como-funciona">Cómo funciona</a>
+      <a class="brand" href="./"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="13.5" cy="13.5" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20.3 20.3l7 7" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M9.3 13.8l3 3 5.4-6" fill="none" stroke="var(--check)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Valida tu nombre</span></a>
+      <button type="button" class="link-button" data-open="how">Cómo funciona</button>
     </nav>
     <div class="hero-copy">
-      <p class="eyebrow">Antes del logo, el pendón y las tarjetas</p>
-      <h1>¿Tu nombre está libre, o ya <em>tiene dueño</em>?</h1>
-      <p class="lead">Revisamos en un minuto las marcas de INAPI, las empresas del SII, el dominio .cl y la web, en tu mismo rubro. Y te decimos cuánto sale asegurarlo, antes de que te salga caro.</p>
+      <h1>¿Tu nombre está libre, o ya tiene dueño?</h1>
+      <p class="lead">Marcas en INAPI, empresas en el SII, dominios y redes, comparados con tu rubro. Y lo que sale asegurarlo.</p>
     </div>
-    <svg class="andes" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 120V92l70-38 52 26 88-62 64 40 46-22 96 58 70-44 58 30 92-70 76 52 52-24 90 60 70-36 64 28 96-66 72 46 44-18 100 62v28z" fill="var(--paper)"/>
-      <path d="M210 18l-22 15 12-2 10 8 9-8 13 3zM562 26l-24 18 13-3 11 9 10-9 14 4zM948 22l-22 16 12-2 10 8 10-8 12 3z" fill="var(--snow)" opacity=".9"/>
+    <svg class="huemul" viewBox="0 0 100 100" role="img" aria-label="Un huemul">
+      <title>Un huemul</title>
+      <ellipse cx="60" cy="92" rx="30" ry="3" fill="#0f1c3d" opacity=".35"/>
+      <path d="M44 66v22M50 67v22M70 66v22M76 64v24" stroke="#5c4330" stroke-width="5" stroke-linecap="round"/>
+      <path d="M44 88h3M50 89h3M70 88h3M76 88h3" stroke="#2a1d14" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="62" cy="60" rx="24" ry="13" fill="#8a6a4c"/>
+      <ellipse cx="62" cy="66" rx="17" ry="6" fill="#b49470"/>
+      <path d="M84 52c5-2 7 2 4 6" fill="#d8c4a4"/>
+      <path d="M40 58c-4-8-6-16-6-24l10-2c0 8 2 14 7 20z" fill="#8a6a4c"/>
+      <path d="M29 12l2 10M31 16l-6-5M37 12l-2 10M35 16l6-6" stroke="#e2d2b2" stroke-width="2.6" stroke-linecap="round"/>
+      <ellipse cx="44" cy="22" rx="6.5" ry="3" fill="#7a5c41" transform="rotate(-25 44 22)"/>
+      <ellipse cx="23" cy="22" rx="6.5" ry="3" fill="#7a5c41" transform="rotate(25 23 22)"/>
+      <ellipse cx="33" cy="31" rx="11" ry="10" fill="#94735a"/>
+      <ellipse cx="31" cy="40" rx="6.5" ry="5" fill="#d8c4a4"/>
+      <ellipse cx="31" cy="38.5" rx="3" ry="2" fill="#2a1d14"/>
+      <path d="M33 24l-2 9" stroke="#3b2b1e" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+      <circle cx="27" cy="30" r="2.6" fill="#1b1410"/><circle cx="39" cy="30" r="2.6" fill="#1b1410"/>
+      <circle cx="27.8" cy="29.1" r=".9" fill="#fff"/><circle cx="39.8" cy="29.1" r=".9" fill="#fff"/>
+      <ellipse cx="24" cy="35" rx="2.2" ry="1.3" fill="#e9a3a0" opacity=".7"/><ellipse cx="42" cy="35" rx="2.2" ry="1.3" fill="#e9a3a0" opacity=".7"/>
     </svg>
+    <svg class="andes" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M-80 210L21 111L53 210Z" fill="#5d78ad"/><path d="M21 111L112 210L53 210Z" fill="#4e679b"/><path d="M29 210L121 98L164 210Z" fill="#5d78ad"/><path d="M121 98L243 210L164 210Z" fill="#4e679b"/><path d="M174 210L244 94L277 210Z" fill="#5d78ad"/><path d="M244 94L338 210L277 210Z" fill="#4e679b"/><path d="M268 210L357 70L396 210Z" fill="#5d78ad"/><path d="M357 70L470 210L396 210Z" fill="#4e679b"/><path d="M390 210L504 63L542 210Z" fill="#5d78ad"/><path d="M504 63L613 210L542 210Z" fill="#4e679b"/><path d="M535 210L678 117L718 210Z" fill="#5d78ad"/><path d="M678 117L793 210L718 210Z" fill="#4e679b"/><path d="M695 210L777 113L809 210Z" fill="#5d78ad"/><path d="M777 113L870 210L809 210Z" fill="#4e679b"/><path d="M827 210L920 85L950 210Z" fill="#5d78ad"/><path d="M920 85L1005 210L950 210Z" fill="#4e679b"/><path d="M941 210L1034 116L1076 210Z" fill="#5d78ad"/><path d="M1034 116L1156 210L1076 210Z" fill="#4e679b"/><path d="M1070 210L1178 94L1220 210Z" fill="#5d78ad"/><path d="M1178 94L1298 210L1220 210Z" fill="#4e679b"/><path d="M1229 210L1342 102L1374 210Z" fill="#5d78ad"/><path d="M1342 102L1435 210L1374 210Z" fill="#4e679b"/><path d="M1378 210L1471 86L1503 210Z" fill="#5d78ad"/><path d="M1471 86L1562 210L1503 210Z" fill="#4e679b"/><path d="M1520 210L1654 103L1689 210Z" fill="#5d78ad"/><path d="M1654 103L1753 210L1689 210Z" fill="#4e679b"/><path d="M-80 225L20 74L63 225Z" fill="#3d5891"/><path d="M20 74L144 225L63 225Z" fill="#2e467b"/><path d="M20 74L-7 115L6 108L16 119L26 110L31 118Z" fill="#eef2f8"/><path d="M20 74L31 118L40 109L47 120L53 115Z" fill="#bccbe2"/><path d="M46 225L177 74L221 225Z" fill="#3d5891"/><path d="M177 74L302 225L221 225Z" fill="#2e467b"/><path d="M177 74L137 120L154 113L169 124L182 115L191 123Z" fill="#eef2f8"/><path d="M177 74L191 123L201 114L208 125L216 120Z" fill="#bccbe2"/><path d="M207 225L341 87L385 225Z" fill="#3d5891"/><path d="M341 87L467 225L385 225Z" fill="#2e467b"/><path d="M341 87L305 124L321 117L333 128L345 119L352 127Z" fill="#eef2f8"/><path d="M341 87L352 127L361 118L368 129L374 124Z" fill="#bccbe2"/><path d="M405 225L559 97L608 225Z" fill="#3d5891"/><path d="M559 97L698 225L608 225Z" fill="#2e467b"/><path d="M559 97L524 126L539 119L552 130L563 121L570 129Z" fill="#eef2f8"/><path d="M559 97L570 129L578 120L584 131L590 126Z" fill="#bccbe2"/><path d="M617 225L757 56L797 225Z" fill="#3d5891"/><path d="M757 56L871 225L797 225Z" fill="#2e467b"/><path d="M757 56L723 98L737 91L749 102L761 93L767 101Z" fill="#eef2f8"/><path d="M757 56L767 101L775 92L780 103L786 98Z" fill="#bccbe2"/><path d="M782 225L908 133L954 225Z" fill="#3d5891"/><path d="M908 133L1039 225L954 225Z" fill="#2e467b"/><path d="M934 225L1034 130L1064 225Z" fill="#3d5891"/><path d="M1034 130L1119 225L1064 225Z" fill="#2e467b"/><path d="M1042 225L1155 104L1186 225Z" fill="#3d5891"/><path d="M1155 104L1244 225L1186 225Z" fill="#2e467b"/><path d="M1155 104L1129 131L1140 124L1149 135L1157 126L1162 134Z" fill="#eef2f8"/><path d="M1155 104L1162 134L1167 125L1171 136L1175 131Z" fill="#bccbe2"/><path d="M1175 225L1309 64L1346 225Z" fill="#3d5891"/><path d="M1309 64L1417 225L1346 225Z" fill="#2e467b"/><path d="M1309 64L1268 114L1285 107L1299 118L1312 109L1320 117Z" fill="#eef2f8"/><path d="M1309 64L1320 117L1329 108L1335 119L1342 114Z" fill="#bccbe2"/><path d="M1325 225L1451 106L1485 225Z" fill="#3d5891"/><path d="M1451 106L1549 225L1485 225Z" fill="#2e467b"/><path d="M1451 106L1411 144L1428 137L1441 148L1454 139L1462 147Z" fill="#eef2f8"/><path d="M1451 106L1462 147L1470 138L1476 149L1482 144Z" fill="#bccbe2"/><path d="M1457 225L1545 116L1582 225Z" fill="#3d5891"/><path d="M1545 116L1650 225L1582 225Z" fill="#2e467b"/><path d="M-80 240L4 186L44 240Z" fill="#24386a"/><path d="M4 186L119 240L44 240Z" fill="#1a2b57"/><path d="M50 240L152 169L178 240Z" fill="#24386a"/><path d="M152 169L227 240L178 240Z" fill="#1a2b57"/><path d="M152 169L122 189L134 182L144 193L154 184L159 192Z" fill="#e4e9f2"/><path d="M152 169L159 192L165 183L169 194L173 189Z" fill="#aebdd6"/><path d="M170 240L257 163L297 240Z" fill="#24386a"/><path d="M257 163L372 240L297 240Z" fill="#1a2b57"/><path d="M257 163L230 187L243 180L254 191L263 182L269 190Z" fill="#e4e9f2"/><path d="M257 163L269 190L279 181L286 192L293 187Z" fill="#aebdd6"/><path d="M321 240L430 156L472 240Z" fill="#24386a"/><path d="M430 156L548 240L472 240Z" fill="#1a2b57"/><path d="M430 156L402 178L415 171L425 182L435 173L441 181Z" fill="#e4e9f2"/><path d="M430 156L441 181L449 172L455 183L461 178Z" fill="#aebdd6"/><path d="M452 240L539 197L580 240Z" fill="#24386a"/><path d="M539 197L655 240L580 240Z" fill="#1a2b57"/><path d="M574 240L641 181L672 240Z" fill="#24386a"/><path d="M641 181L730 240L672 240Z" fill="#1a2b57"/><path d="M660 240L734 194L763 240Z" fill="#24386a"/><path d="M734 194L815 240L763 240Z" fill="#1a2b57"/><path d="M746 240L847 166L892 240Z" fill="#24386a"/><path d="M847 166L974 240L892 240Z" fill="#1a2b57"/><path d="M847 166L823 184L834 177L844 188L853 179L858 187Z" fill="#e4e9f2"/><path d="M847 166L858 187L866 178L872 189L878 184Z" fill="#aebdd6"/><path d="M891 240L989 193L1017 240Z" fill="#24386a"/><path d="M989 193L1068 240L1017 240Z" fill="#1a2b57"/><path d="M1032 240L1113 173L1150 240Z" fill="#24386a"/><path d="M1113 173L1219 240L1150 240Z" fill="#1a2b57"/><path d="M1113 173L1094 189L1103 182L1111 193L1117 184L1122 192Z" fill="#e4e9f2"/><path d="M1113 173L1122 192L1128 183L1133 194L1137 189Z" fill="#aebdd6"/><path d="M1151 240L1225 154L1257 240Z" fill="#24386a"/><path d="M1225 154L1317 240L1257 240Z" fill="#1a2b57"/><path d="M1225 154L1208 173L1216 166L1223 177L1229 168L1232 176Z" fill="#e4e9f2"/><path d="M1225 154L1232 176L1237 167L1241 178L1245 173Z" fill="#aebdd6"/><path d="M1282 240L1380 192L1413 240Z" fill="#24386a"/><path d="M1380 192L1475 240L1413 240Z" fill="#1a2b57"/><path d="M1389 240L1497 146L1527 240Z" fill="#24386a"/><path d="M1497 146L1582 240L1527 240Z" fill="#1a2b57"/><path d="M1497 146L1466 173L1479 166L1489 177L1499 168L1505 176Z" fill="#e4e9f2"/><path d="M1497 146L1505 176L1512 167L1517 178L1521 173Z" fill="#aebdd6"/><path d="M1508 240L1604 191L1632 240Z" fill="#24386a"/><path d="M1604 191L1684 240L1632 240Z" fill="#1a2b57"/><rect y="238" width="1440" height="2" fill="#1a2b57"/></svg>
   </header>
 
   <main>
-    <form id="check-form" class="card form" autocomplete="off" novalidate>
-      <label class="field-label" for="name"><span class="step">1</span> El nombre que te gusta</label>
-      <input id="name" name="name" class="name-input" required minlength="2" maxlength="80" placeholder="Ej: Kumelen, Taim, Café Cerro Alegre" autofocus>
+    <form id="check-form" class="form" autocomplete="off" novalidate>
+      <div class="field">
+        <label for="name">Nombre</label>
+        <input id="name" name="name" class="name-input" required minlength="2" maxlength="80" placeholder="Kumelen, Taim, Café Cerro Alegre…" autofocus>
+      </div>
 
-      <fieldset class="rubros">
-        <legend class="field-label"><span class="step">2</span> ¿En qué rubro? <span class="hint">Marca uno o varios</span></legend>
-        <input id="rubro-filter" class="rubro-filter" type="search" placeholder="Filtrar: café, ropa, software…" aria-label="Filtrar rubros">
-        <div id="rubro-list" class="chips" role="group" aria-label="Rubros"></div>
-        <p id="rubro-count" class="hint" aria-live="polite"></p>
+      <div class="field rubros">
+        <label for="rubro-input">Rubro <span class="hint">uno o varios</span></label>
+        <div class="combo" id="rubro-combo">
+          <ul id="rubro-picked" class="tokens" aria-label="Rubros elegidos"></ul>
+          <input id="rubro-input" type="text" role="combobox" aria-expanded="false" aria-controls="rubro-options" aria-autocomplete="list" placeholder="Escribe: café, ropa, software…">
+        </div>
+        <ul id="rubro-options" class="options" role="listbox" hidden></ul>
+      </div>
+
+      <fieldset class="field tlds">
+        <legend>Dominios</legend>
+        <div id="tld-list" class="toggles"></div>
       </fieldset>
 
-      <details class="more">
-        <summary>Revisar también otros dominios (.com, .io…)</summary>
-        <label for="tlds">Extensiones, separadas por coma (máximo 5)</label>
-        <input id="tlds" name="tlds" value="com" placeholder="com, io, app">
-      </details>
-
       <p id="form-error" class="error" role="alert" hidden></p>
-      <button type="submit" class="go"><span class="step">3</span> ¿Está libre?</button>
+      <button type="submit" class="go">Revisar nombre</button>
     </form>
 
     <section id="result" aria-live="polite"></section>
-
-    <section id="como-funciona" class="how">
-      <h2>Cómo funciona</h2>
-      <ol class="how-list">
-        <li><strong>Marcas en INAPI.</strong> Si alguien tiene una marca vigente casi igual en una clase de tu rubro, INAPI te la rechaza y te pueden pedir que dejes de usar el nombre.</li>
-        <li><strong>Empresas en el SII.</strong> Otra empresa activa con el mismo nombre y giro no te impide constituir la tuya, pero confunde a clientes y suele terminar en conflicto.</li>
-        <li><strong>Dominio .cl.</strong> Lo consultamos directo en NIC Chile. Si está tomado, comprarlo después puede salir mucho más caro que el registro.</li>
-        <li><strong>Web y redes.</strong> Un Instagram o una web con tu nombre no te quita derechos, pero te quita visibilidad.</li>
-      </ol>
-      <p class="hint">Es una revisión orientativa con datos públicos, no asesoría legal. Antes de inscribir, confirma en <a href="https://buscadormarcas.inapi.cl/Marca/BuscarMarca.aspx" rel="noopener">INAPI</a> o con un abogado.</p>
-    </section>
   </main>
 
+  <dialog id="how" class="sheet" aria-labelledby="how-title">
+    <form method="dialog"><button class="close" aria-label="Cerrar">×</button></form>
+    <h2 id="how-title">Cómo funciona</h2>
+    <ol class="how-list">
+      <li><strong>Marcas en INAPI.</strong> Una marca vigente casi igual en una clase de tu rubro hace que INAPI rechace la tuya, y su dueño puede pedirte que dejes de usar el nombre.</li>
+      <li><strong>Empresas en el SII.</strong> Otra empresa activa con el mismo nombre y giro no te impide constituir la tuya, pero confunde a clientes y suele terminar en conflicto.</li>
+      <li><strong>Dominios.</strong> El .cl se consulta directo en NIC Chile; el resto, en el registro de cada extensión. Comprar un dominio tomado sale mucho más caro que registrarlo.</li>
+      <li><strong>Web y redes.</strong> Un Instagram o una web con tu nombre no te quita derechos, pero sí visibilidad.</li>
+    </ol>
+    <p class="hint">Revisión orientativa con datos públicos, no asesoría legal. Antes de inscribir, confirma en <a href="https://buscadormarcas.inapi.cl/Marca/BuscarMarca.aspx" rel="noopener">INAPI</a> o con un abogado.</p>
+  </dialog>
+
   <footer class="site-footer">
-    <p><span class="star" aria-hidden="true">★</span> Hecho en Chile con datos abiertos:
-      INAPI vía <a href="https://datos.gob.cl/dataset/registros-de-marcas" rel="noopener">datos.gob.cl</a> (CC0),
-      <a href="https://www.sii.cl/sobre_el_sii/nominapersonasjuridicas.html" rel="noopener">nóminas del SII</a>,
-      NIC Chile y RDAP. <span id="index-status"></span>
-      <a href="https://github.com/LucianoAdonis/chile-name-validator" rel="noopener">Código abierto</a>.</p>
+    <p>Datos abiertos: INAPI vía <a href="https://datos.gob.cl/dataset/registros-de-marcas" rel="noopener">datos.gob.cl</a> (CC0),
+      <a href="https://www.sii.cl/sobre_el_sii/nominapersonasjuridicas.html" rel="noopener">nóminas del SII</a>, NIC Chile y RDAP.
+      <span id="index-status"></span> <a href="https://github.com/LucianoAdonis/chile-name-validator" rel="noopener">Código abierto</a>.</p>
   </footer>
 </body>
 </html>

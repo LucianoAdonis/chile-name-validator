@@ -5,19 +5,19 @@ const esc = (v) =>
 
 const LABEL = { red: 'Conflicto', amber: 'Revisar', green: 'Libre', unknown: 'Sin respuesta', manual: 'Revisa a mano' };
 const VERDICT = {
-  red: ['Ojo, este nombre ya tiene dueño', 'Hay una marca o empresa vigente casi igual en tu rubro. Mejor busca otro antes de invertir en él.'],
-  amber: ['Puede servir, pero con cuidado', 'Hay nombres parecidos o el .cl está tomado. Mira el detalle antes de decidir.'],
-  green: ['¡Buena! Se ve libre', 'No encontramos conflictos en las fuentes revisadas. Confírmalo en INAPI antes de inscribir.'],
+  red: ['ya tiene dueño', 'Hay una marca o empresa vigente casi igual en tu rubro. Mejor busca otro antes de invertir en él.'],
+  amber: ['puede servir, con cuidado', 'Hay nombres parecidos o el .cl está tomado. Mira el detalle antes de decidir.'],
+  green: ['se ve libre', 'No encontramos conflictos en las fuentes revisadas. Confírmalo en INAPI antes de inscribir.'],
 };
 const clp = (n) => `$${Math.round(n).toLocaleString('es-CL')}`;
-const pill = (level) => `<span class="pill ${esc(level)}">${LABEL[level] ?? esc(level)}</span>`;
+const pill = (level) => `<span class="status ${esc(level)}">${LABEL[level] ?? esc(level)}</span>`;
 const pct = (s) => `${Math.round((s ?? 0) * 100)}% parecido`;
 
-function section({ icon, title, why, block, body }) {
+function section({ id, title, why, block, body }) {
   const note = block.level !== 'manual' && (block.note || block.error) ? `<p class="note">${esc(block.note ?? friendlyError(block.error))}</p>` : '';
-  return `<article class="card section ${esc(block.level)}">
-    <h3><span class="ico" aria-hidden="true">${icon}</span>${esc(title)} ${pill(block.level)}</h3>
-    <p class="why">${esc(why)}</p>${note}${body}</article>`;
+  return `<section class="section ${esc(block.level)}" id="${esc(id)}">
+    <h3>${esc(title)} ${pill(block.level)}</h3>
+    <p class="why">${esc(why)}</p>${note}${body}</section>`;
 }
 
 function friendlyError(error) {
@@ -35,20 +35,22 @@ function hitList(items, toHtml, empty) {
 const links = (list) =>
   `<ul class="links">${list.map(([text, url]) => `<li><a href="${esc(url)}" rel="noopener nofollow" target="_blank">${esc(text)} ↗</a></li>`).join('')}</ul>`;
 
+const INAPI_SEARCH = 'https://buscadormarcas.inapi.cl/Marca/BuscarMarca.aspx';
 const markHtml = (m) => `
-  <span class="title">${esc(m.name)}</span>${pill(m.level)}
+  <a class="title" href="${INAPI_SEARCH}" target="_blank" rel="noopener" title="Busca la solicitud ${esc(m.appNo)} en INAPI">${esc(m.name)} ↗</a>${pill(m.level)}
   <span class="meta">${esc(m.reason)} · ${pct(m.similarity)} · Clases ${esc(m.classes.join(', ') || 'sin dato')} ·
   ${esc(m.status)}${m.owner ? ` · ${esc(m.owner)}` : ''} · Solicitud ${esc(m.appNo)}${m.expires ? ` · vence ${esc(m.expires)}` : ''}</span>`;
 
 const companyHtml = (c) => `
-  <span class="title">${esc(c.name)}</span>${pill(c.level)}
+  <a class="title" href="https://www.google.com/search?q=${encodeURIComponent(`"${c.rut}" "${c.name}"`)}" target="_blank" rel="noopener nofollow" title="Buscar esta empresa">${esc(c.name)} ↗</a>${pill(c.level)}
   <span class="meta">${esc(c.reason)} · ${pct(c.similarity)} · RUT ${esc(c.rut)} ·
   ${c.active ? 'activa' : 'término de giro'}${c.started ? ` desde ${esc(c.started)}` : ''} · Actividades ${esc(c.activities.join(', ') || 'sin dato')}</span>`;
 
 const DOMAIN_TEXT = { available: 'Disponible', registered: 'Tomado', 'not-registered': 'Disponible', unknown: 'Sin respuesta' };
 const DOMAIN_LEVEL = { available: 'green', 'not-registered': 'green', registered: 'amber', unknown: 'unknown' };
-const domainHtml = (d) => `<span class="title">${esc(d.domain)}</span><span class="pill ${DOMAIN_LEVEL[d.status]}"${d.error ? ` title="${esc(d.error)}"` : ''}>${DOMAIN_TEXT[d.status] ?? esc(d.status)}</span>
-  ${d.status === 'unknown' ? '<span class="meta">El registro no respondió. Usa el enlace a NIC Chile.</span>' : ''}`;
+const domainLink = (d) => (d.domain.endsWith('.cl') ? `https://www.nic.cl/registry/Whois.do?d=${encodeURIComponent(d.domain)}` : `https://lookup.icann.org/es/lookup?name=${encodeURIComponent(d.domain)}`);
+const domainHtml = (d) => `<a class="title" href="${esc(domainLink(d))}" target="_blank" rel="noopener nofollow">${esc(d.domain)} ↗</a><span class="status ${DOMAIN_LEVEL[d.status]}"${d.error ? ` title="${esc(d.error)}"` : ''}>${DOMAIN_TEXT[d.status] ?? esc(d.status)}</span>
+  ${d.status === 'unknown' ? `<span class="meta">No respondió; ábrelo en ${d.domain.endsWith('.cl') ? 'NIC Chile' : 'ICANN'}.</span>` : ''}`;
 
 const webHtml = (w) => `<a class="title" href="${esc(w.url)}" rel="noopener nofollow" target="_blank">${esc(w.title)}</a><span class="meta">${esc(w.url)} · ${pct(w.similarity)}</span>`;
 
@@ -57,7 +59,7 @@ function costsHtml(c) {
   const rows = c.items
     .map((i) => `<tr><td>${esc(i.what)}<small>${esc(i.detail)}</small></td><td class="amt">${i.unknown ? '?' : i.amount ? clp(i.amount) : 'Gratis'}</td></tr>`)
     .join('');
-  return `<article class="card costs">
+  return `<section class="costs">
     <h3>¿Cuánto sale asegurarlo?</h3>
     <p class="note">Lo mínimo para que el nombre sea tuyo, con tarifas oficiales.</p>
     <table><tbody>${rows}<tr class="total"><td>Total aproximado</td><td class="amt">${clp(c.total)}</td></tr></tbody></table>
@@ -67,39 +69,37 @@ function costsHtml(c) {
         ['Precios NIC Chile', 'https://www.nic.cl/dominios/tarifas.html'],
         ['Empresa en un Día', 'https://www.registrodeempresasysociedades.cl/'],
       ])}</p>
-  </article>`;
+  </section>`;
 }
 
 export function renderReport(el, r) {
   const [title, text] = VERDICT[r.overall] ?? VERDICT.amber;
   const domains = [...(r.domains.cl ?? []), ...(r.domains.others ?? [])].map((d) => ({ ...d, level: DOMAIN_LEVEL[d.status] }));
   const board = [
-    ['Marcas INAPI', r.trademarks.level],
-    ['Empresas SII', r.companies.level],
-    ['Dominio .cl', r.domains.level],
-    ['Web', r.web.level],
-    ['Redes', 'manual'],
+    ['Marcas INAPI', r.trademarks.level, 'sec-marcas'],
+    ['Empresas SII', r.companies.level, 'sec-empresas'],
+    ['Dominios', r.domains.level, 'sec-dominios'],
+    ['Web', r.web.level, 'sec-web'],
+    ['Redes', 'manual', 'sec-redes'],
   ];
+  const STAMP = { red: 'Tomado', amber: 'Revisar', green: 'Libre' };
   el.innerHTML = `
-    <article class="card verdict ${esc(r.overall)}">
-      <div class="semaforo ${esc(r.overall)}" aria-hidden="true"><i class="r"></i><i class="a"></i><i class="g"></i></div>
-      <div>
-        <h2>${esc(title)}: <span class="the-name">“${esc(r.name)}”</span></h2>
-        ${(r.warnings ?? []).map((w) => `<p class="warning">${esc(w)}</p>`).join('')}
-        <p>${esc(text)}</p>
-        <p>Rubro: ${esc(r.category?.label ?? 'sin rubro')} · clases Niza ${esc(r.category?.nice.join(', ') ?? '-')}</p>
-      </div>
-      <ul class="scoreboard">${board.map(([k, l]) => `<li class="${esc(l)}"><b>${esc(k)}</b><span>${LABEL[l] ?? esc(l)}</span></li>`).join('')}</ul>
-    </article>
-    ${section({ icon: '™️', title: 'Marcas en INAPI', why: 'Una marca vigente casi igual en tu rubro bloquea tu inscripción.', block: r.trademarks,
+    <div class="verdict ${esc(r.overall)}">
+      <h2>“${esc(r.name)}”: ${esc(title)}</h2>
+      <div class="stamp" aria-hidden="true">${STAMP[r.overall] ?? 'Revisar'}<small>${esc(new Date(r.checkedAt).toLocaleDateString('es-CL'))}</small></div>
+      ${(r.warnings ?? []).map((w) => `<p class="warning">${esc(w)}</p>`).join('')}
+      <p>${esc(text)} Rubro: ${esc(r.category?.label ?? 'sin rubro')}, clases Niza ${esc(r.category?.nice.join(', ') ?? '-')}.</p>
+      <ul class="tally">${board.map(([k, l, id]) => `<li class="${esc(l)}"><a href="#${id}"><b>${esc(k)}</b> <span>${LABEL[l] ?? esc(l)}</span></a></li>`).join('')}</ul>
+    </div>
+    ${section({ id: 'sec-marcas', title: 'Marcas en INAPI', why: 'Una marca vigente casi igual en tu rubro bloquea tu inscripción.', block: r.trademarks,
       body: hitList(r.trademarks.hits, markHtml, 'No hay marcas vigentes parecidas.') + links([['Confirmar en INAPI', r.links.inapi]]) })}
-    ${section({ icon: '🏢', title: 'Empresas en el SII', why: 'Empresas activas con nombre parecido y el mismo giro.', block: r.companies,
+    ${section({ id: 'sec-empresas', title: 'Empresas en el SII', why: 'Empresas activas con nombre parecido y el mismo giro.', block: r.companies,
       body: hitList(r.companies.hits, companyHtml, 'No hay empresas con nombre parecido.') })}
-    ${section({ icon: '🌐', title: 'Dominios', why: 'El .cl se consulta directo en NIC Chile.', block: r.domains,
+    ${section({ id: 'sec-dominios', title: 'Dominios', why: 'El .cl se consulta directo en NIC Chile.', block: r.domains,
       body: hitList(domains, domainHtml, 'Sin resultado automático.') + links([['Ver en NIC Chile', r.links.nic], ['Consulta oficial marca + dominio', r.links.combined]]) })}
-    ${section({ icon: '🔎', title: 'Presencia web', why: 'Sitios que ya usan el nombre.', block: r.web,
+    ${section({ id: 'sec-web', title: 'Presencia web', why: 'Sitios que ya usan el nombre.', block: r.web,
       body: hitList(r.web.hits?.slice(0, 6), webHtml, r.web.level === 'manual' ? 'Búscalo en Google con un clic:' : 'Sin resultados parecidos.') + links([['Buscar en Google', r.web.manual]]) })}
-    ${section({ icon: '📱', title: 'Redes sociales', why: 'Ninguna red deja consultar si un usuario está libre, así que te dejamos los enlaces listos.', block: { level: 'manual' },
+    ${section({ id: 'sec-redes', title: 'Redes sociales', why: 'Ninguna red deja consultar si un usuario está libre, así que te dejamos los enlaces listos.', block: { level: 'manual' },
       body: `<p class="why">Abre cada uno: si aparece un perfil, <span class="handle">@${esc(r.handle)}</span> ya está tomado.</p>` + links(r.social.map((s) => [s.platform, s.url])) })}
     ${costsHtml(r.costs)}
     <p class="share">Revisado el ${esc(new Date(r.checkedAt).toLocaleString('es-CL'))}. <button type="button" data-share>Copiar enlace</button></p>`;
@@ -111,12 +111,11 @@ export function renderReport(el, r) {
 }
 
 export function renderLoading(el, name) {
-  el.innerHTML = `<article class="card loading"><div class="semaforo"><i class="r"></i><i class="a"></i><i class="g"></i></div>
-    <p>Revisando “${esc(name)}” en INAPI, el SII, NIC Chile y la web…</p></article>`;
+  el.innerHTML = `<p class="loading">Revisando “${esc(name)}” en INAPI, el SII, NIC Chile y la web…</p>`;
 }
 
 export function renderError(el, message) {
-  el.innerHTML = `<article class="card"><p class="error">${esc(message)}</p></article>`;
+  el.innerHTML = `<p class="error">${esc(message)}</p>`;
 }
 
 export function renderStatus(el, meta) {

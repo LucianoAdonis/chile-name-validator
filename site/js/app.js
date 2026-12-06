@@ -1,58 +1,30 @@
-// Entry point: rubro chips, the form, results, shareable links (?n=...&c=a,b).
+// Entry point: rubro combobox, domain toggles, the form, results, share links (?n=&c=&d=).
 import { CATEGORIES, mergeCategories } from './core/categories.js';
 import { runCheck } from './check.js';
 import { indexMeta } from './search.js';
 import { renderError, renderLoading, renderReport, renderStatus } from './render.js';
+import { createRubroPicker } from './rubros.js';
 
-const form = document.getElementById('check-form');
-const list = document.getElementById('rubro-list');
-const filter = document.getElementById('rubro-filter');
-const count = document.getElementById('rubro-count');
-const formError = document.getElementById('form-error');
-const result = document.getElementById('result');
-const nameInput = document.getElementById('name');
-const tldInput = document.getElementById('tlds');
+const TLDS = ['com', 'io', 'org', 'ai', 'net']; // .cl is always checked; the Worker takes at most 5 more
 
-const fold = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-list.innerHTML = CATEGORIES.map(
-  (c) => `<label class="chip" data-search="${fold(`${c.short} ${c.label}`)}" title="${c.label}">
-    <input type="checkbox" name="rubro" value="${c.id}"><span><span aria-hidden="true">${c.icon}</span>${c.short}</span></label>`,
-).join('');
-const checked = () => [...list.querySelectorAll('input:checked')].map((i) => i.value);
-const updateCount = () => {
-  const n = checked().length;
-  count.textContent = n ? `${n} ${n === 1 ? 'rubro elegido' : 'rubros elegidos'}` : '';
-};
-list.addEventListener('change', () => {
-  updateCount();
-  formError.hidden = true;
-});
-filter.addEventListener('input', () => {
-  const q = fold(filter.value.trim());
-  for (const chip of list.children) chip.hidden = Boolean(q) && !chip.dataset.search.includes(q) && !chip.querySelector('input').checked;
-});
-// Enter in the filter picks the only visible chip instead of submitting.
-filter.addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter') return;
-  e.preventDefault();
-  const visible = [...list.children].filter((c) => !c.hidden && !c.querySelector('input').checked);
-  if (visible.length === 1) {
-    visible[0].querySelector('input').checked = true;
-    filter.value = '';
-    filter.dispatchEvent(new Event('input'));
-    updateCount();
-  }
-});
+const $ = (id) => document.getElementById(id);
+const form = $('check-form');
+const nameInput = $('name');
+const formError = $('form-error');
+const result = $('result');
 
-indexMeta().then((meta) => renderStatus(document.getElementById('index-status'), meta)).catch(() => {});
+const picker = createRubroPicker({ categories: CATEGORIES, input: $('rubro-input'), options: $('rubro-options'), picked: $('rubro-picked'), onChange: () => (formError.hidden = true) });
 
-const parseTlds = (text) =>
-  String(text ?? '')
-    .split(',')
-    .map((t) => t.trim().toLowerCase().replace(/^\./, ''))
-    .filter((t) => /^[a-z]{2,24}$/.test(t) && t !== 'cl')
-    .slice(0, 5)
-    .join(',');
+$('tld-list').innerHTML =
+  '<label class="toggle"><input type="checkbox" checked disabled><span>.cl</span></label>' +
+  TLDS.map((t) => `<label class="toggle"><input type="checkbox" name="tld" value="${t}" checked><span>.${t}</span></label>`).join('');
+const tlds = () => [...form.querySelectorAll('input[name=tld]:checked')].map((i) => i.value);
+
+document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => $(b.dataset.open).showModal()));
+// A click on the backdrop closes the dialog.
+document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => e.target === d && d.close()));
+
+indexMeta().then((meta) => renderStatus($('index-status'), meta)).catch(() => {});
 
 function fail(message, focus) {
   formError.textContent = message;
@@ -63,19 +35,20 @@ function fail(message, focus) {
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const name = nameInput.value.trim();
-  const ids = checked();
+  const ids = picker.value();
   if (name.length < 2) return fail('Escribe un nombre de al menos 2 letras.', nameInput);
-  if (!ids.length) return fail('Marca al menos un rubro: así sabemos con quién compararte.', filter);
+  if (!ids.length) return fail('Elige al menos un rubro: así sabemos con quién compararte.', $('rubro-input'));
   formError.hidden = true;
   const button = form.querySelector('button[type=submit]');
   button.disabled = true;
   renderLoading(result, name);
   try {
-    const report = await runCheck({ name, category: mergeCategories(ids), tlds: parseTlds(tldInput.value) });
+    const report = await runCheck({ name, category: mergeCategories(ids), tlds: tlds().join(',') });
     renderReport(result, report);
     const url = new URL(location.href);
     url.searchParams.set('n', name);
     url.searchParams.set('c', ids.join(','));
+    url.searchParams.set('d', tlds().join(','));
     history.replaceState(null, '', url);
   } catch (err) {
     renderError(result, err.message);
@@ -88,10 +61,10 @@ form.addEventListener('submit', async (event) => {
 const params = new URLSearchParams(location.search);
 if (params.get('n')) {
   nameInput.value = params.get('n');
-  for (const id of (params.get('c') ?? '').split(',')) {
-    const box = list.querySelector(`input[value="${CSS.escape(id)}"]`);
-    if (box) box.checked = true;
+  picker.set((params.get('c') ?? '').split(','));
+  if (params.has('d')) {
+    const want = new Set(params.get('d').split(','));
+    form.querySelectorAll('input[name=tld]').forEach((i) => (i.checked = want.has(i.value)));
   }
-  updateCount();
-  if (checked().length) form.requestSubmit();
+  if (picker.value().length) form.requestSubmit();
 }
