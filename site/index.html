@@ -4,26 +4,42 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Valida tu nombre: marcas INAPI, empresas SII y dominios .cl</title>
-  <meta name="description" content="Antes de casarte con un nombre para tu negocio, revisa en un minuto si ya hay una marca en INAPI, una empresa en el SII o un dominio con ese nombre en tu rubro, y cuánto sale asegurarlo.">
-  <meta property="og:title" content="Valida tu nombre: ¿está libre en Chile?">
-  <meta property="og:description" content="Marcas INAPI, empresas SII, dominios y redes, en tu rubro. Y cuánto sale asegurarlo.">
+  <meta name="description" content="Valida antes de encariñarte con un nombre. Revisa en un minuto si ya hay una marca en INAPI, una empresa en el SII o un dominio .cl con ese nombre en tu rubro, y cuánto sale asegurarlo. Gratis.">
   <meta name="theme-color" content="#1b2f5e">
   <link rel="canonical" href="https://nombre.neorgon.org/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:site_name" content="Valida tu nombre">
+  <meta property="og:url" content="https://nombre.neorgon.org/">
+  <meta property="og:title" content="Valida antes de encariñarte con un nombre">
+  <meta property="og:description" content="Marcas INAPI, empresas SII, dominios y redes de tu rubro, y cuánto sale asegurar el nombre. Gratis.">
+  <meta property="og:image" content="https://nombre.neorgon.org/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Valida antes de encariñarte con un nombre, sobre la cordillera.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Valida antes de encariñarte con un nombre">
+  <meta name="twitter:description" content="Marcas INAPI, empresas SII, dominios y redes de tu rubro, y cuánto sale asegurar el nombre.">
+  <meta name="twitter:image" content="https://nombre.neorgon.org/img/og.png">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b2f5e'/%3E%3Ccircle cx='14' cy='14' r='7.5' fill='none' stroke='%23f4efe4' stroke-width='2.6'/%3E%3Cpath d='M19.6 19.6l6 6' stroke='%23f4efe4' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M10.6 14.2l2.4 2.4 4.3-4.8' fill='none' stroke='%237fd1a3' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Valida tu nombre","url":"https://nombre.neorgon.org/","description":"Revisa si un nombre de negocio ya está tomado en Chile: marcas INAPI, empresas SII, dominios .cl y redes.","applicationCategory":"BusinessApplication","inLanguage":"es-CL","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CLP"}}</script>
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
   <header class="hero">
     <nav class="topbar">
-      <a class="brand" href="./"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="13.5" cy="13.5" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20.3 20.3l7 7" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M9.3 13.8l3 3 5.4-6" fill="none" stroke="var(--check)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Valida tu nombre</span></a>
+      <a class="brand" href="./" aria-label="Valida tu nombre, inicio"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="13.5" cy="13.5" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20.3 20.3l7 7" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M9.3 13.8l3 3 5.4-6" fill="none" stroke="var(--check)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Valida tu nombre</span></a>
       <button type="button" class="link-button" data-open="how">Cómo funciona</button>
     </nav>
     <div class="hero-inner">
     <div class="hero-copy">
       <h1>Valida antes de encariñarte con un nombre</h1>
-      <p class="lead">Marcas en INAPI, empresas en el SII, dominios y redes, comparados con tu rubro. Y lo que sale asegurarlo.</p>
+      <p class="lead">Lo comparamos con las marcas de INAPI, las empresas del SII, los dominios y las redes de tu rubro, y te decimos cuánto sale asegurarlo.</p>
       <ul class="sources">
         <li><b id="count-marks">456 mil</b> marcas vigentes en INAPI</li>
         <li><b id="count-companies">2,4 millones</b> de empresas en el SII</li>
@@ -32,7 +48,7 @@
     </div>
     <form id="check-form" class="form" autocomplete="off" novalidate>
       <div class="field">
-        <label for="name">Nombre</label>
+        <label for="name">Nombre a validar</label>
         <input id="name" name="name" class="name-input" required minlength="2" maxlength="80" placeholder="Kumelen, Taim, Café Cerro Alegre…" autofocus>
       </div>
 

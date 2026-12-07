@@ -1,0 +1,15 @@
+{
+  "name": "Valida tu nombre",
+  "short_name": "Valida",
+  "description": "Valida antes de encariñarte con un nombre: marcas INAPI, empresas SII y dominios .cl.",
+  "lang": "es-CL",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4efe4",
+  "theme_color": "#1b2f5e",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

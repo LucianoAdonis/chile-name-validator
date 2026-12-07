@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+# The search index is tens of thousands of small JSON files the page fetches on
+# demand; crawling them adds nothing and costs requests.
+Disallow: /index/
+Disallow: /api/
+
+Sitemap: https://nombre.neorgon.org/sitemap.xml
