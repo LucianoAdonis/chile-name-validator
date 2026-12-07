@@ -36,9 +36,14 @@ function friendlyError(error) {
   return `No se pudo consultar: ${error}`;
 }
 
-function hitList(items, toHtml, empty) {
-  if (!items?.length) return empty ? `<p class="note">${esc(empty)}</p>` : "";
-  return `<ul class="hits">${items.map((h) => `<li class="${esc(h.level ?? 'unknown')}">${toHtml(h)}</li>`).join('')}</ul>`;
+const FIRST = 5;
+function hitList(items, toHtml, empty, first = FIRST) {
+  if (!items?.length) return empty ? `<p class="note">${esc(empty)}</p>` : '';
+  const li = (h) => `<li class="${esc(h.level ?? 'unknown')}">${toHtml(h)}</li>`;
+  const top = `<ul class="hits">${items.slice(0, first).map(li).join('')}</ul>`;
+  if (items.length <= first) return top;
+  const rest = items.slice(first);
+  return `${top}<details class="more-hits"><summary>Ver ${rest.length} ${rest.length === 1 ? 'coincidencia más' : 'coincidencias más'}</summary><ul class="hits">${rest.map(li).join('')}</ul></details>`;
 }
 
 const links = (list) =>
@@ -107,7 +112,7 @@ export function renderReport(el, r) {
     ${section({ id: 'sec-empresas', title: 'Empresas en el SII', why: 'Empresas activas con nombre parecido y el mismo giro.', block: r.companies,
       body: hitList(r.companies.hits, companyHtml, 'No hay empresas con nombre parecido.') })}
     ${section({ id: 'sec-dominios', title: 'Dominios', why: 'El .cl se consulta directo en NIC Chile.', block: r.domains,
-      body: hitList(domains, domainHtml, 'Sin resultado automático.') + links([['Ver en NIC Chile', r.links.nic], ['Consulta oficial marca + dominio', r.links.combined]]) })}
+      body: hitList(domains, domainHtml, 'Sin resultado automático.', 99) + links([['Ver en NIC Chile', r.links.nic], ['Consulta oficial marca + dominio', r.links.combined]]) })}
     ${section({ id: 'sec-web', title: 'Presencia web', why: 'Sitios que ya usan el nombre.', block: r.web,
       body: hitList(r.web.hits?.slice(0, 6), webHtml, r.web.level === 'manual' ? '' : 'Sin resultados parecidos.') + links([['Buscar en Google', r.web.manual]]) })}
     ${section({ id: 'sec-redes', title: 'Redes sociales', why: 'Ninguna red deja consultar si un usuario está libre, así que te dejamos los enlaces listos.', block: { level: 'manual' },

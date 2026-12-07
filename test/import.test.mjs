@@ -47,3 +47,12 @@ test('shards hold each record under every key prefix, and skip unsearchable name
   const tost = JSON.parse(await readFile(`${out}/marks/tost.json`, 'utf8'));
   assert.equal(tost.length, 1);
 });
+
+test('SII lines that are really UTF-8 are repaired, real Latin-1 is left alone', async () => {
+  const { fixEncoding } = await import('../scripts/build-index/sii.mjs');
+  const asLatin1 = (t) => Buffer.from(t, 'utf8').toString('latin1');
+  assert.equal(fixEncoding(asLatin1('76000002\t1\tCAFÉ & TOSTADO SPA')), '76000002\t1\tCAFÉ & TOSTADO SPA');
+  assert.equal(fixEncoding(asLatin1('KAFETÁ SPA')), 'KAFETÁ SPA');
+  assert.equal(fixEncoding('PEÑALOLÉN LTDA'), 'PEÑALOLÉN LTDA');
+  assert.equal(fixEncoding('CAFE TOSTADO SPA'), 'CAFE TOSTADO SPA');
+});

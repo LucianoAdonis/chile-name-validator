@@ -31,14 +31,25 @@ export async function download(name, dir) {
 export async function* zipLines(zipPath, member) {
   const child = spawn('unzip', ['-p', zipPath, member]);
   child.stderr.on('data', (d) => process.stderr.write(d));
-  // The SII files are Latin-1; names are upper case without accents, but play safe.
+  // Read as Latin-1, then repair lines that were really UTF-8 (see fixEncoding).
   child.stdout.setEncoding('latin1');
-  yield* readline.createInterface({ input: child.stdout, crlfDelay: Infinity });
+  for await (const line of readline.createInterface({ input: child.stdout, crlfDelay: Infinity })) yield fixEncoding(line);
 }
 
 /** Same, for a plain text file (tests and local trials). */
 export async function* fileLines(file) {
-  yield* readline.createInterface({ input: createReadStream(file, 'latin1'), crlfDelay: Infinity });
+  for await (const line of readline.createInterface({ input: createReadStream(file, 'latin1'), crlfDelay: Infinity })) yield fixEncoding(line);
+}
+
+/**
+ * The SII files are mostly Latin-1, but some rows carry UTF-8 bytes, which read as
+ * Latin-1 turn "CAFÉ" into "CAFÃ\u0089". When a line has that pattern and its bytes
+ * are valid UTF-8, use the UTF-8 reading.
+ */
+export function fixEncoding(line) {
+  if (!/[\u00c2-\u00f4][\u0080-\u00bf]/.test(line)) return line;
+  const utf8 = Buffer.from(line, 'latin1').toString('utf8');
+  return utf8.includes('\ufffd') ? line : utf8;
 }
 
 const norm = (h) => h.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z]/g, '');

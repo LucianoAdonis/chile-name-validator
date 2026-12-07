@@ -131,6 +131,11 @@ input:focus-visible { outline: none; border-color: var(--ink); box-shadow: 0 0 0
 .hits .title { font-weight: 600; overflow-wrap: anywhere; color: var(--text); }
 .hits .meta { grid-column: 1 / -1; color: var(--quiet); font-size: .93rem; }
 .hits a.title:hover { text-decoration-thickness: 2px; }
+.more-hits summary { cursor: pointer; padding: 10px 0; font-weight: 600; color: var(--ink); list-style: none; }
+.more-hits summary::-webkit-details-marker { display: none; }
+.more-hits summary::before { content: "+ "; }
+.more-hits[open] summary::before { content: "− "; }
+.more-hits[open] summary { border-bottom: 1px dashed var(--rule); }
 .links { display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 8px 0 0; padding: 0; list-style: none; font-size: .93rem; }
 .links a { font-weight: 600; display: inline-block; padding: 6px 0; }
 .handle { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
