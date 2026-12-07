@@ -42,23 +42,23 @@
       <p class="lead">Lo comparamos con las marcas de INAPI, las empresas del SII, los dominios y las redes de tu rubro, y te decimos cuánto sale asegurarlo.</p>
       <ul class="sources">
         <li><b id="count-marks">456 mil</b> marcas vigentes en INAPI</li>
-        <li><b id="count-companies">2,4 millones</b> de empresas en el SII</li>
+        <li><b id="count-companies">2,4 millones de</b> empresas en el SII</li>
         <li><b>.cl</b> directo en NIC Chile</li>
       </ul>
     </div>
-    <form id="check-form" class="form" autocomplete="off" novalidate>
+    <form id="check-form" class="form" role="search" aria-label="Validar un nombre" autocomplete="off" novalidate>
       <div class="field">
         <label for="name">Nombre a validar</label>
-        <input id="name" name="name" class="name-input" required minlength="2" maxlength="80" placeholder="Kumelen, Taim, Café Cerro Alegre…" autofocus>
+        <input id="name" name="n" class="name-input" required minlength="2" maxlength="80" placeholder="Kumelen, Taim, Café Cerro Alegre…" autofocus>
       </div>
 
       <div class="field rubros">
         <label for="rubro-input">Rubro <span class="hint">uno o varios</span></label>
         <div class="combo" id="rubro-combo">
           <ul id="rubro-picked" class="tokens" aria-label="Rubros elegidos"></ul>
-          <input id="rubro-input" type="text" role="combobox" aria-expanded="false" aria-controls="rubro-options" aria-autocomplete="list" placeholder="Escribe: café, ropa, software…">
+          <input id="rubro-input" type="text" role="combobox" aria-expanded="false" aria-controls="rubro-options" aria-autocomplete="list" placeholder="Elige o escribe: café, ropa, software…">
         </div>
-        <ul id="rubro-options" class="options" role="listbox" hidden></ul>
+        <ul id="rubro-options" class="options" role="listbox" aria-label="Rubros" tabindex="-1" hidden></ul>
       </div>
 
       <fieldset class="field tlds">
@@ -75,7 +75,8 @@
 
   <main>
 
-    <section id="result" aria-live="polite"></section>
+    <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+    <section id="result" aria-label="Resultado"></section>
   </main>
 
   <dialog id="how" class="sheet" aria-labelledby="how-title">
