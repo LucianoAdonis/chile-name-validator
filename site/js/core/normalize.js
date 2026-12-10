@@ -59,7 +59,8 @@ export function significantWords(text) {
 
 /**
  * A rough Spanish sound-alike key, so spellings a listener cannot tell apart
- * collapse together: "Kafé" and "Café" -> "kafe", "Vaya" and "Balla" -> "baya".
+ * collapse together: "Kafé" and "Café" -> "kafe", "Vaya" and "Balla" -> "baya",
+ * "Wawa" and "Guagua" -> "uaua", "Spot" and "Espot" -> "spot".
  */
 export function phonetic(word) {
   let w = normalize(word).replace(/ /g, '');
@@ -76,9 +77,12 @@ export function phonetic(word) {
     .replace(/z/g, 's')
     .replace(/x/g, 'ks')
     .replace(/v/g, 'b')
+    .replace(/n([bp])/g, 'm$1') // "Enbase" and "Embase" sound the same
+    .replace(/gu([ao])/g, 'u$1') // "Guagua", "Huahua" and "Wawa"
     .replace(/w/g, 'u')
     .replace(/ll/g, 'y')
     .replace(/h/g, '')
+    .replace(/^es(?=[ptkbdfgmnl])/, 's') // "Espot" is how "Spot" is said here
     .replace(/y$/g, 'i')
     .replace(/#/g, 'ch')
     .replace(/(.)\1+/g, '$1'); // "coffee" -> "kofe"

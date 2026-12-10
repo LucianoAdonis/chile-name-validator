@@ -17,18 +17,45 @@ export function currentUtm() {
   return utmPromise;
 }
 
-export function estimateCosts(category, utm, clTaken) {
+/**
+ * The steps to lock the name in, in the order that protects it best, each with its
+ * official fee. The .cl and the trademark go to whoever asks first, so they come first.
+ */
+export function estimateCosts(category, utm, clTaken, handle) {
   const classes = mainClasses(category);
-  const mark = classes.length * 3 * utm.value;
+  const n = classes.length;
+  const perClass = `${n} ${n === 1 ? 'clase' : 'clases'} (${classes.join(', ')})`;
   const domain = clTaken ? 0 : Math.round(CL_DOMAIN_YEAR * (1 + IVA));
-  return {
-    utm,
-    classes,
-    items: [
-      { what: 'Marca en INAPI', detail: `${classes.length} ${classes.length === 1 ? 'clase' : 'clases'} (${classes.join(', ')}) × 3 UTM, dura 10 años`, amount: mark },
-      { what: 'Dominio .cl', detail: clTaken ? 'Ya está tomado: tendrías que negociarlo o usar otro' : 'Un año en NIC Chile, IVA incluido', amount: domain, unknown: clTaken },
-      { what: 'Crear la empresa', detail: 'Empresa en un Día, sin notaría', amount: 0 },
-    ],
-    total: mark + domain,
-  };
+  const steps = [
+    {
+      what: 'Inscribe el dominio .cl',
+      detail: clTaken ? 'Ya está tomado: tendrías que negociarlo o elegir otro nombre.' : 'En NIC Chile, en minutos. Se lo queda quien llega primero. Un año, IVA incluido.',
+      amount: domain,
+      unknown: clTaken,
+      link: ['NIC Chile', 'https://www.nic.cl/'],
+    },
+    {
+      what: 'Pide la marca en INAPI',
+      detail: `${perClass} × 1 UTM al presentar la solicitud, en línea.`,
+      amount: n * utm.value,
+      link: ['Aranceles INAPI', 'https://www.inapi.cl/marcas/tramites/tarifas'],
+    },
+    {
+      what: 'Crea la empresa',
+      detail: 'Empresa en un Día, sin notaría. El nombre de la empresa no te da la marca.',
+      amount: 0,
+      link: ['Empresa en un Día', 'https://www.registrodeempresasysociedades.cl/'],
+    },
+    {
+      what: 'Reserva las redes',
+      detail: handle ? `Crea @${handle} en las redes que vayas a usar, aunque las publiques después.` : 'Crea tus cuentas aunque las publiques después.',
+      amount: 0,
+    },
+    {
+      what: 'Paga la concesión de la marca',
+      detail: `Unos 4 a 6 meses después, si INAPI la aprueba: ${perClass} × 2 UTM. Dura 10 años.`,
+      amount: n * 2 * utm.value,
+    },
+  ];
+  return { utm, classes, steps, total: steps.reduce((t, s) => t + s.amount, 0) };
 }

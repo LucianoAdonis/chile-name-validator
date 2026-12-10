@@ -6,8 +6,13 @@ line of business**:
 - **Trademarks (INAPI):** live marks with the same or a similar name in the Nice classes of your category.
 - **Companies (SII):** active companies with a similar razón social and the same activity codes.
 - **Domains:** the `.cl` (WHOIS at NIC Chile) and other TLDs you pick (RDAP).
-- **Web presence:** a web search restricted to Chile (Brave Search API, optional).
+- **Web presence:** a ready-made Google search. Automatic search via the Brave Search API is
+  wired in but off: Brave dropped its free tier in February 2026.
 - **Social handles:** prefilled links, because no platform offers an availability API.
+
+Also: compare up to 4 names at once (separate them with commas), ideas for free names when one is
+taken, the steps to secure the name with their official fees, share and save-as-PDF, and one static
+page per category (`site/rubro/`) for search engines.
 
 The answer is a traffic light per source (red, amber, green) with every hit linked to its source.
 It is guidance, not legal advice: confirm with INAPI or a lawyer before filing a trademark.
@@ -39,6 +44,8 @@ a hit matters. Design notes and why: [`docs/PLAN.md`](docs/PLAN.md).
 | `site/js/core/categories.js` | Business categories mapped to Nice classes and SII activity codes. **Edit freely.** |
 | `site/js/search.js`, `check.js` | Index lookup and the full check, in the browser |
 | `worker/` | The Cloudflare Worker: `/api/domains` and `/api/web` |
+| `scripts/seo/pages.mjs` | Writes `site/rubro/*/` and `site/sitemap.xml` from the categories (`npm run seo`; `npm test` fails if they are stale) |
+| `site/js/analytics.js` | GoatCounter visit counts on the live domain only: no cookies, no query strings, nothing with DNT/GPC |
 | `scripts/build-index/` | Builds `site/index/` from datos.gob.cl (INAPI, CC0) and the SII nóminas |
 | `test/` | Tests and sample data (`node --test`, no framework) |
 
@@ -85,7 +92,12 @@ with one check is about 20); GitHub Pages 1 GB site and 100 GB a month of transf
 - **A category maps badly?** Edit `site/js/core/categories.js`; the tests check its shape.
 - **Too many or too few red results?** Thresholds live in `site/js/core/score.js`; words that never
   count live in `site/js/core/normalize.js` (`LEGAL_FORMS`, `STOPWORDS`, `DESCRIPTIVE`). Changing
-  normalisation changes the keys, so rebuild the index (run the Pages workflow with "rebuild").
+  normalisation changes the keys; the Pages workflow's cache key includes a hash of those files, so
+  the next push rebuilds the index by itself.
+- **Index caching:** shards are fetched as `index/…json?v=<build date>` and cached for a month at the
+  edge; `meta.json` (which names the build) for 5 minutes. A rebuild shows up within minutes.
+- **The monthly rebuild stops?** GitHub pauses scheduled workflows in a repository with no activity
+  for 60 days. Any push, or re-enabling the workflow in the Actions tab, restarts it.
 - **The monthly build fails after the SII or INAPI changes a file:** the builder finds columns by
   header name and fails with the headers it saw; the fix is usually one alias in
   `scripts/build-index/sii.mjs` or one field name in `scripts/build-index/inapi.mjs`. The site

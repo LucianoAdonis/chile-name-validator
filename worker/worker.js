@@ -13,6 +13,14 @@ import { searchWeb } from './web.js';
 const CACHE_SECONDS = 6 * 3600;
 const SITE_CACHE_SECONDS = 3600;
 
+// Shards requested with ?v=<build date> never change: a month. meta.json names the
+// current build, so it stays short. Anything else (the page itself): 5 minutes.
+function maxAge(url) {
+  if (url.pathname === '/index/meta.json') return 300;
+  if (url.pathname.startsWith('/index/')) return url.searchParams.has('v') ? 30 * 24 * 3600 : SITE_CACHE_SECONDS * 6;
+  return 300;
+}
+
 /** The site, from GitHub Pages, through the edge cache. Only GET and HEAD. */
 async function proxySite(request, env, ctx) {
   if (!['GET', 'HEAD'].includes(request.method)) return new Response('Method not allowed', { status: 405 });
@@ -22,11 +30,10 @@ async function proxySite(request, env, ctx) {
   const key = new Request(upstream.toString());
   const cached = await cache.match(key);
   if (cached) return cached;
-  const res = await fetch(upstream, { cf: { cacheTtl: SITE_CACHE_SECONDS, cacheEverything: true } });
+  const res = await fetch(upstream, { cf: { cacheTtl: Math.min(maxAge(url), SITE_CACHE_SECONDS), cacheEverything: true } });
   const headers = new Headers(res.headers);
   for (const h of ['set-cookie', 'x-github-request-id', 'x-proxy-cache', 'via', 'x-served-by', 'x-fastly-request-id']) headers.delete(h);
-  // Shards and the page change at most once a month (or on a deploy): an hour is safe.
-  if (res.ok) headers.set('cache-control', `public, max-age=${url.pathname.startsWith('/index/') ? SITE_CACHE_SECONDS * 6 : 300}`);
+  if (res.ok) headers.set('cache-control', `public, max-age=${maxAge(url)}`);
   const out = new Response(res.body, { status: res.status, headers });
   if (res.ok) ctx.waitUntil(cache.put(key, out.clone()));
   return out;

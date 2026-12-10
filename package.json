@@ -10,11 +10,12 @@
   },
   "scripts": {
     "dev": "npm run index:sample && wrangler dev --env dev",
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test test/*.test.mjs && node scripts/seo/pages.mjs --check",
     "index": "node --max-old-space-size=6144 scripts/build-index/run.mjs",
     "index:trial": "node scripts/build-index/run.mjs --limit 2000",
     "index:sample": "node scripts/build-index/run.mjs --sample",
-    "deploy:worker": "wrangler deploy"
+    "deploy:worker": "wrangler deploy",
+    "seo": "node scripts/seo/pages.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.171.0"

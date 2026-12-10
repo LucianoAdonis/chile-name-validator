@@ -41,11 +41,18 @@ export function jaroWinkler(a, b) {
  * on phonetic keys) and containment (every significant word of the shorter name
  * appears in the longer one, as in "Tostado" inside "Cafe Tostado del Sur").
  */
-export function nameSimilarity(candidate, existing) {
+export const nameSimilarity = (candidate, existing) => similarityDetail(candidate, existing).score;
+
+/**
+ * The same score plus what drove it, for the report: 'same' (the same name),
+ * 'sound' (spelled differently, sounds the same), 'contains' (one name holds the
+ * other) or 'spelling' (written alike).
+ */
+export function similarityDetail(candidate, existing) {
   const a = coreName(candidate);
   const b = coreName(existing);
-  if (!a || !b) return 0;
-  if (a === b) return 1;
+  if (!a || !b) return { score: 0, kind: 'spelling' };
+  if (a === b) return { score: 1, kind: 'same' };
 
   // Compare spelling and sound on the distinctive part when both names have one:
   // "Kafe Tostado" vs "Café Q" is "tostado" vs "q", not "kafetostado" vs "kafek".
@@ -73,5 +80,10 @@ export function nameSimilarity(candidate, existing) {
     else containment = (0.6 * hits) / long.length;
   }
 
-  return Math.min(1, Math.max(spelling * 0.97, sound * 0.95, containment));
+  const parts = { spelling: spelling * 0.97, sound: sound * 0.95, contains: containment };
+  const score = Math.min(1, Math.max(...Object.values(parts)));
+  let kind = Object.keys(parts).find((k) => parts[k] === Math.max(...Object.values(parts)));
+  const whole = (s) => phonetic(s.replace(/ /g, ''));
+  if (whole(a) === whole(b) || (phonetic(da) === phonetic(db) && da !== db)) return { score: Math.max(score, 0.95), kind: 'sound' };
+  return { score, kind };
 }

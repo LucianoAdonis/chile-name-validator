@@ -124,7 +124,9 @@ test('costs: 3 UTM per main class, a free .cl adds a year with IVA, a taken one 
   const { estimateCosts } = await import('../site/js/costs.js');
   const utm = { value: 70000, date: '2026-12-01' };
   const free = estimateCosts(categoryById('software'), utm, false);
-  assert.equal(free.items[0].amount, 210000);
+  const mark = free.steps.filter((s) => /marca/.test(s.what)).reduce((t, s) => t + s.amount, 0);
+  assert.equal(mark, 210000);
+  assert.equal(free.steps[0].what, 'Inscribe el dominio .cl', 'the .cl goes first: first come, first served');
   assert.equal(free.total, 210000 + Math.round(9990 * 1.19));
   assert.equal(estimateCosts(categoryById('software'), utm, true).total, 210000);
 });
@@ -133,4 +135,15 @@ test('generic WHOIS answers from other registries are read too', () => {
   assert.equal(parseNicWhois('NOT FOUND'), 'available');
   assert.equal(parseNicWhois('Domain not found.'), 'available');
   assert.equal(parseNicWhois('Domain Name: google.io\nRegistry Domain ID: abc\nRegistrar: MarkMonitor'), 'registered');
+});
+
+test('sound-alike keys: gua/hua/wa, n before b, and a leading es', async () => {
+  const { phonetic } = await import('../site/js/core/normalize.js');
+  const { similarityDetail } = await import('../site/js/core/similarity.js');
+  assert.equal(phonetic('Wawa'), phonetic('Guagua'));
+  assert.equal(phonetic('Huala'), phonetic('Wala'));
+  assert.equal(phonetic('Enbase'), phonetic('Embase'));
+  assert.equal(phonetic('Espot'), phonetic('Spot'));
+  assert.equal(similarityDetail('Kafe Tostado', 'Café Tostado').kind, 'sound');
+  assert.equal(similarityDetail('Café Tostado', 'CAFE TOSTADO SPA').kind, 'same');
 });

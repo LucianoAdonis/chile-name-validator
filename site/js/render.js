@@ -1,6 +1,7 @@
 // Turns a check report into HTML. Every value from the data or the API goes through esc().
 
 import { mainClasses } from './core/categories.js';
+import { track } from './analytics.js';
 
 const esc = (v) =>
   String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -13,7 +14,8 @@ const VERDICT = {
 };
 const clp = (n) => `$${Math.round(n).toLocaleString('es-CL')}`;
 const pill = (level) => `<span class="status ${esc(level)}">${LABEL[level] ?? esc(level)}</span>`;
-const pct = (s) => `${Math.round((s ?? 0) * 100)}% parecido`;
+const KIND = { same: 'Mismo nombre', sound: 'Suena igual', contains: 'Contiene el nombre', spelling: 'Se escribe parecido' };
+const pct = (h) => `${KIND[h.kind] ?? 'Parecido'} (${Math.round((h.similarity ?? 0) * 100)}%)`;
 
 function section({ id, title, why, block, body }) {
   const note = block.level !== 'manual' && (block.note || block.error) ? `<p class="note">${esc(block.note ?? friendlyError(block.error))}</p>` : '';
@@ -53,12 +55,12 @@ const NEW_TAB = '<span class="sr-only"> (abre en otra pestaña)</span>';
 const INAPI_SEARCH = 'https://buscadormarcas.inapi.cl/Marca/BuscarMarca.aspx';
 const markHtml = (m) => `
   <a class="title" href="${INAPI_SEARCH}" target="_blank" rel="noopener" title="Busca la solicitud ${esc(m.appNo)} en INAPI">${esc(m.name)} ↗${NEW_TAB}</a>${pill(m.level)}
-  <span class="meta">${esc(m.reason)} · ${pct(m.similarity)} · Clases ${esc(m.classes.join(', ') || 'sin dato')} ·
+  <span class="meta">${esc(m.reason)} · ${pct(m)} · Clases ${esc(m.classes.join(', ') || 'sin dato')} ·
   ${esc(m.status)}${m.owner ? ` · ${esc(m.owner)}` : ''} · Solicitud ${esc(m.appNo)}${m.expires ? ` · vence ${esc(m.expires)}` : ''}</span>`;
 
 const companyHtml = (c) => `
   <a class="title" href="https://www.google.com/search?q=${encodeURIComponent(`"${c.rut}" "${c.name}"`)}" target="_blank" rel="noopener nofollow" title="Buscar esta empresa">${esc(c.name)} ↗${NEW_TAB}</a>${pill(c.level)}
-  <span class="meta">${esc(c.reason)} · ${pct(c.similarity)} · RUT ${esc(c.rut)} ·
+  <span class="meta">${esc(c.reason)} · ${pct(c)} · RUT ${esc(c.rut)} ·
   ${c.active ? 'activa' : 'término de giro'}${c.started ? ` desde ${esc(c.started)}` : ''} · Actividades ${esc(c.activities.join(', ') || 'sin dato')}</span>`;
 
 const DOMAIN_TEXT = { available: 'Disponible', registered: 'Tomado', 'not-registered': 'Disponible', unknown: 'Sin respuesta' };
@@ -67,24 +69,35 @@ const domainLink = (d) => (d.domain.endsWith('.cl') ? `https://www.nic.cl/regist
 const domainHtml = (d) => `<a class="title" href="${esc(domainLink(d))}" target="_blank" rel="noopener nofollow">${esc(d.domain)} ↗</a><span class="status ${DOMAIN_LEVEL[d.status]}"${d.error ? ` title="${esc(d.error)}"` : ''}>${DOMAIN_TEXT[d.status] ?? esc(d.status)}</span>
   ${d.status === 'unknown' && d.domain.endsWith('.cl') ? '<span class="meta">NIC Chile no respondió; ábrelo con el enlace.</span>' : ''}`;
 
-const webHtml = (w) => `<a class="title" href="${esc(w.url)}" rel="noopener nofollow" target="_blank">${esc(w.title)}</a><span class="meta">${esc(w.url)} · ${pct(w.similarity)}</span>`;
+const webHtml = (w) => `<a class="title" href="${esc(w.url)}" rel="noopener nofollow" target="_blank">${esc(w.title)}</a><span class="meta">${esc(w.url)} · ${Math.round((w.similarity ?? 0) * 100)}% parecido</span>`;
 
-function costsHtml(c) {
+function stepsHtml(c, overall) {
   if (!c) return '';
-  const rows = c.items
-    .map((i) => `<tr><td>${esc(i.what)}<small>${esc(i.detail)}</small></td><td class="amt">${i.unknown ? '?' : i.amount ? clp(i.amount) : 'Gratis'}</td></tr>`)
+  const first = overall === 'red' ? '<p class="note">Con este nombre lo más probable es que INAPI rechace la marca. Si eliges otro, estos son los pasos.</p>' : '';
+  const steps = c.steps
+    .map(
+      (st) => `<li><span class="step-what">${esc(st.what)}</span><span class="amt">${st.unknown ? '?' : st.amount ? clp(st.amount) : 'Gratis'}</span>
+      <small>${esc(st.detail)}${st.link ? ` <a href="${esc(st.link[1])}" rel="noopener" target="_blank">${esc(st.link[0])} ↗${NEW_TAB}</a>` : ''}</small></li>`,
+    )
     .join('');
-  return `<section class="costs">
-    <h3>¿Cuánto sale asegurarlo?</h3>
-    <p class="note">Lo mínimo para que el nombre sea tuyo, con tarifas oficiales.</p>
-    <table><tbody>${rows}<tr class="total"><td>Total aproximado</td><td class="amt">${clp(c.total)}</td></tr></tbody></table>
-    <p class="fine">UTM ${esc(clp(c.utm.value))} (${esc(c.utm.date)}). INAPI cobra 1 UTM por clase al pedir la marca y 2 UTM al concederla; no incluye la publicación en el Diario Oficial ni abogado.
-      Dominio a precio de NIC Chile. ${links([
-        ['Aranceles INAPI', 'https://www.inapi.cl/marcas/tramites/tarifas'],
-        ['Precios NIC Chile', 'https://www.nic.cl/dominios/tarifas.html'],
-        ['Empresa en un Día', 'https://www.registrodeempresasysociedades.cl/'],
-      ])}</p>
+  return `<section class="costs" id="sec-pasos">
+    <h3>Cómo asegurarlo y cuánto sale</h3>
+    ${first}<ol class="steps">${steps}</ol>
+    <p class="total"><span>Total aproximado</span><span class="amt">${clp(c.total)}</span></p>
+    <p class="fine">Tarifas oficiales con la UTM de ${esc(clp(c.utm.value))} (${esc(c.utm.date)}). No incluye la publicación en el Diario Oficial ni abogado.</p>
   </section>`;
+}
+
+/** Ideas when the name is taken; filled in after the report, since it takes a few more lookups. */
+export function renderIdeas(el, ideas, { rubros, tlds }) {
+  const box = el.querySelector('#sec-ideas');
+  if (!box) return;
+  if (!ideas.length) return box.remove();
+  const href = (n) => `?${new URLSearchParams({ n, c: rubros, d: tlds })}`;
+  box.innerHTML = `<h3>Ideas libres en tu rubro</h3>
+    <p class="note">Sin marcas ni empresas parecidas en tu rubro. Ábrelas para revisar dominios y redes.</p>
+    <ul class="ideas-list">${ideas.map((n) => `<li><a href="${esc(href(n))}" data-idea>${esc(n)}</a></li>`).join('')}</ul>`;
+  box.hidden = false;
 }
 
 export function renderReport(el, r) {
@@ -118,21 +131,37 @@ export function renderReport(el, r) {
     ${section({ id: 'sec-redes', title: 'Redes sociales', why: 'Ninguna red deja consultar si un usuario está libre, así que te dejamos los enlaces listos.', block: { level: 'manual' },
       body: `<p class="why">Abre cada uno: si aparece un perfil, <span class="handle">@${esc(r.handle)}</span> ya está tomado.</p>` + links(r.social.map((s) => [s.platform, s.url])) })}
     </div><aside class="report-aside">
-    ${costsHtml(r.costs)}
+    ${stepsHtml(r.costs, r.overall)}
+    ${r.overall === 'green' ? '' : '<section class="ideas" id="sec-ideas" aria-live="polite" hidden></section>'}
     </aside></div>
     <p class="share">Revisado el ${esc(new Date(r.checkedAt).toLocaleString('es-CL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }))}
-      <button type="button" data-share>Copiar enlace</button>
+      <button type="button" data-share>${navigator.share ? 'Compartir' : 'Copiar enlace'}</button>
+      <button type="button" data-print>Guardar PDF</button>
       <button type="button" class="new-search" data-new>Revisar otro nombre</button></p>`;
-  el.querySelector('[data-share]')?.addEventListener('click', async (e) => {
-    const url = new URL(location.href);
-    url.hash = '';
-    const ok = await (navigator.clipboard?.writeText(url.href).then(() => true, () => false) ?? false);
-    e.target.textContent = ok ? 'Enlace copiado' : 'No se pudo copiar';
-    setTimeout(() => (e.target.textContent = 'Copiar enlace'), 2500);
-  });
+  wireShare(el, `“${r.name}”: ${title}`);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   el.querySelector('.verdict')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   el.querySelector('.verdict h2')?.focus({ preventScroll: true });
+}
+
+// Share through the phone's share sheet when there is one, else copy the link.
+// "Guardar PDF" opens every collapsed list and uses the browser's print dialog.
+function wireShare(el, title) {
+  const button = el.querySelector('[data-share]');
+  button?.addEventListener('click', async () => {
+    const url = new URL(location.href);
+    url.hash = '';
+    if (navigator.share) return navigator.share({ title, url: url.href }).catch(() => {});
+    const label = button.textContent;
+    const ok = await (navigator.clipboard?.writeText(url.href).then(() => true, () => false) ?? false);
+    button.textContent = ok ? 'Enlace copiado' : 'No se pudo copiar';
+    setTimeout(() => (button.textContent = label), 2500);
+  });
+  el.querySelector('[data-print]')?.addEventListener('click', () => {
+    el.querySelectorAll('details').forEach((d) => (d.open = true));
+    track('print');
+    window.print();
+  });
 }
 
 export function renderLoading(el, name) {
@@ -148,4 +177,44 @@ export function renderStatus(el, meta) {
   const n = (v) => Number(v ?? 0).toLocaleString('es-CL');
   const sample = meta.sample ? ' (datos de ejemplo)' : '';
   el.textContent = ` Índice del ${new Date(meta.built).toLocaleDateString('es-CL')}: ${n(meta.marks?.rows)} marcas y ${n(meta.companies?.rows)} empresas${sample}.`;
+}
+
+/** Several names side by side, best first. Each row links to its full report. */
+export function renderCompare(el, reports, { rubros, tlds }) {
+  const order = { green: 0, amber: 1, red: 2 };
+  const sorted = [...reports].sort((a, b) => (order[a.overall] ?? 1) - (order[b.overall] ?? 1));
+  const other = (r) => r.domains.others?.[0];
+  const domainCell = (d) => (d ? `<span class="status ${DOMAIN_LEVEL[d.status]}">${DOMAIN_TEXT[d.status] ?? esc(d.status)}</span>` : '<span class="muted">sin dato</span>');
+  const extra = other(sorted[0])?.domain.split('.').pop();
+  const href = (n) => `?${new URLSearchParams({ n, c: rubros, d: tlds })}`;
+  const rows = sorted
+    .map(
+      (r) => `<tr class="${esc(r.overall)}">
+        <th scope="row"><a href="${esc(href(r.name))}" data-detail>${esc(r.name)}</a></th>
+        <td data-label="Veredicto">${pill(r.overall)}</td>
+        <td data-label="Marcas INAPI">${pill(r.trademarks.level)}</td>
+        <td data-label="Empresas SII">${pill(r.companies.level)}</td>
+        <td data-label=".cl">${domainCell(r.domains.cl?.[0])}</td>
+        ${extra ? `<td data-label=".${esc(extra)}">${domainCell(other(r))}</td>` : ''}
+        <td data-label="Para asegurarlo" class="amt">${r.costs ? clp(r.costs.total) : '?'}</td>
+      </tr>`,
+    )
+    .join('');
+  el.innerHTML = `
+    <div class="compare">
+      <h2 tabindex="-1">${reports.length} nombres comparados</h2>
+      <p class="note">Ordenados del más libre al más complicado, en tu rubro: ${esc(reports[0].category?.label ?? '')}. Abre cualquiera para ver el detalle.</p>
+      <table class="compare-table">
+        <thead><tr><th scope="col">Nombre</th><th scope="col">Veredicto</th><th scope="col">Marcas INAPI</th><th scope="col">Empresas SII</th><th scope="col">.cl</th>${extra ? `<th scope="col">.${esc(extra)}</th>` : ''}<th scope="col">Para asegurarlo</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <p class="share">Revisado el ${esc(new Date().toLocaleString('es-CL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }))}
+      <button type="button" data-share>${navigator.share ? 'Compartir' : 'Copiar enlace'}</button>
+      <button type="button" data-print>Guardar PDF</button>
+      <button type="button" class="new-search" data-new>Revisar otro nombre</button></p>`;
+  wireShare(el, `${reports.length} nombres comparados`);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.querySelector('.compare')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  el.querySelector('.compare h2')?.focus({ preventScroll: true });
 }

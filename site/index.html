@@ -45,11 +45,13 @@
         <li><b id="count-companies">2,4 millones de</b> empresas en el SII</li>
         <li><b>.cl</b> directo en NIC Chile</li>
       </ul>
+      <p id="data-updated" class="updated" hidden>Datos actualizados el <span id="data-date"></span>. Se renuevan cada mes.</p>
     </div>
     <form id="check-form" class="form" role="search" aria-label="Validar un nombre" autocomplete="off" novalidate>
       <div class="field">
         <label for="name">Nombre a validar</label>
-        <input id="name" name="n" class="name-input" required minlength="2" maxlength="80" placeholder="Kumelen, Taim, Café Cerro Alegre…" autofocus>
+        <input id="name" name="n" class="name-input" required minlength="2" maxlength="330" placeholder="Ej.: Café Cerro Alegre" aria-describedby="name-hint" autofocus>
+        <p id="name-hint" class="field-hint">¿Dudas entre varios? Sepáralos con coma para compararlos, hasta 4.</p>
       </div>
 
       <div class="field rubros">
@@ -94,7 +96,9 @@
   <footer class="site-footer">
     <p>Datos abiertos: INAPI vía <a href="https://datos.gob.cl/dataset/registros-de-marcas" rel="noopener">datos.gob.cl</a> (CC0),
       <a href="https://www.sii.cl/sobre_el_sii/nominapersonasjuridicas.html" rel="noopener">nóminas del SII</a>, NIC Chile y RDAP.
-      <span id="index-status"></span> <a href="https://github.com/LucianoAdonis/chile-name-validator" rel="noopener">Código abierto</a>.</p>
+      <span id="index-status"></span> <a href="https://github.com/LucianoAdonis/chile-name-validator" rel="noopener">Código abierto</a>.
+      Contamos visitas sin cookies con <a href="https://www.goatcounter.com/" rel="noopener">GoatCounter</a>, sin enviar los nombres que revisas.</p>
+    <p class="rubro-links">Por rubro: <span id="rubro-links"></span></p>
   </footer>
 </body>
 </html>

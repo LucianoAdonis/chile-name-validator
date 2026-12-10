@@ -9,7 +9,7 @@ before(() => {
   execFileSync('node', ['scripts/build-index/run.mjs', '--sample', '--out', 'build/sample-index']);
   globalThis.fetch = async (url) => {
     try {
-      const body = await readFile(`build/sample-${String(url)}`, 'utf8');
+      const body = await readFile(`build/sample-${String(url).split('?')[0]}`, 'utf8');
       return new Response(body, { status: 200 });
     } catch {
       return new Response('', { status: 404 });

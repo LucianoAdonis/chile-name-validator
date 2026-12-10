@@ -30,8 +30,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      # The month plus a hash of the code that decides where a name is stored: a change
+      # to the search keys rebuilds the index on the next push instead of mismatching it.
       - id: month
-        run: echo "key=index-$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+        run: echo "key=index-$(date -u +%Y-%m)-${{ hashFiles('site/js/core/normalize.js', 'scripts/build-index/**') }}" >> "$GITHUB_OUTPUT"
       - name: This month's index, if already built
         id: cache
         if: github.event_name == 'push'

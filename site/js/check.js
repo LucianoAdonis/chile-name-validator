@@ -65,7 +65,7 @@ export async function runCheck({ name, category, tlds }) {
     web,
     social: handle ? socialLinks(handle) : [],
     handle,
-    costs: estimateCosts(category, utm, domains.cl[0]?.status === 'registered'),
+    costs: estimateCosts(category, utm, domains.cl[0]?.status === 'registered', handle),
     links: {
       inapi: 'https://buscadormarcas.inapi.cl/Marca/BuscarMarca.aspx',
       combined: 'https://www.registrodeempresasysociedades.cl/MarcaDominio.aspx',

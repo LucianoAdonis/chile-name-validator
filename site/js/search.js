@@ -1,7 +1,7 @@
 // Trademark and company lookups against the static index in /index/ (built by
 // scripts/build-index). Fetches only the shards the name's search keys point to.
 import { searchKeys } from './core/normalize.js';
-import { nameSimilarity } from './core/similarity.js';
+import { similarityDetail } from './core/similarity.js';
 import { rateCompany, rateMark, sortHits, worst } from './core/score.js';
 
 const SHARD_PREFIX = 4;
@@ -13,7 +13,7 @@ async function shard(kind, id) {
   if (!shardCache.has(key)) {
     shardCache.set(
       key,
-      fetch(`index/${key}.json`).then((res) => {
+      version().then((v) => fetch(`index/${key}.json${v}`)).then((res) => {
         if (res.status === 404) return []; // no name in Chile starts with these sounds
         if (!res.ok) throw new Error(`Índice no disponible (${res.status})`);
         return res.json();
@@ -47,6 +47,11 @@ export async function candidates(kind, name) {
   return out;
 }
 
+const detail = (name, other) => {
+  const { score, kind } = similarityDetail(name, other);
+  return { similarity: score, kind };
+};
+
 const tooShort = { level: 'unknown', hits: [], note: 'El nombre es muy corto o genérico para buscar.' };
 
 export async function searchMarks(name, category) {
@@ -62,7 +67,7 @@ export async function searchMarks(name, category) {
         regNo,
         expires,
         owner,
-        similarity: nameSimilarity(name, n),
+        ...detail(name, n),
       },
       category,
     ),
@@ -82,7 +87,7 @@ export async function searchCompanies(name, category) {
         activities: String(activities ?? '').split(' ').filter(Boolean),
         active: active === 1,
         started,
-        similarity: nameSimilarity(name, n),
+        ...detail(name, n),
       },
       category,
     ),
@@ -91,7 +96,13 @@ export async function searchCompanies(name, category) {
   return { level: worst(relevant.map((h) => h.level)), hits: relevant, scanned: rows.length };
 }
 
-export async function indexMeta() {
-  const res = await fetch('index/meta.json');
-  return res.ok ? res.json() : null;
+// meta.json is short-lived at the edge; shards are fetched with ?v=<build date>, so
+// they can be cached for a month and a rebuild still shows up at once.
+let metaPromise;
+export function indexMeta() {
+  metaPromise ??= fetch('index/meta.json', { cache: 'no-cache' })
+    .then((res) => (res.ok ? res.json() : null))
+    .catch(() => null);
+  return metaPromise;
 }
+const version = () => indexMeta().then((m) => (m?.built ? `?v=${encodeURIComponent(m.built)}` : ''));

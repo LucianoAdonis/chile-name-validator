@@ -2,7 +2,9 @@
 import { CATEGORIES, mergeCategories } from './core/categories.js';
 import { runCheck } from './check.js';
 import { indexMeta } from './search.js';
-import { renderError, renderLoading, renderReport, renderStatus } from './render.js';
+import { renderCompare, renderError, renderIdeas, renderLoading, renderReport, renderStatus } from './render.js';
+import { suggestNames } from './suggest.js';
+import { track } from './analytics.js';
 import { createRubroPicker } from './rubros.js';
 
 // .cl is always checked. Then what Chilean companies use most, on by default, and a
@@ -38,6 +40,8 @@ document.querySelectorAll('dialog').forEach((d) =>
   }),
 );
 
+$('rubro-links').innerHTML = CATEGORIES.map((c) => `<a href="rubro/${c.id}/">${c.short}</a>`).join(', ');
+
 indexMeta()
   .then((meta) => {
     renderStatus($('index-status'), meta);
@@ -45,6 +49,10 @@ indexMeta()
     const short = (n) => (n >= 1e6 ? `${(n / 1e6).toLocaleString('es-CL', { maximumFractionDigits: 1 })} millones de` : n >= 1e3 ? `${Math.round(n / 1e3)} mil` : n.toLocaleString('es-CL'));
     if (meta?.marks?.rows) $('count-marks').textContent = short(meta.marks.rows);
     if (meta?.companies?.rows) $('count-companies').textContent = short(meta.companies.rows);
+    if (meta?.built) {
+      $('data-date').textContent = new Date(meta.built).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
+      $('data-updated').hidden = false;
+    }
   })
   .catch(() => {});
 
@@ -64,27 +72,45 @@ function fail(message, field) {
 }
 nameInput.addEventListener('input', () => clearError(nameInput));
 
+// "Kumelen, Lafken, Rayen" compares up to 4 names; one name gets the full report.
+const MAX_COMPARE = 4;
+const splitNames = (text) => [...new Set(text.split(/[,;\n]/).map((n) => n.trim()).filter(Boolean))];
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const name = nameInput.value.trim();
+  const names = splitNames(nameInput.value);
   const ids = picker.value();
-  if (name.length < 2) return fail('Escribe un nombre de al menos 2 letras.', nameInput);
+  if (!names.length || names.some((n) => n.length < 2)) return fail('Escribe un nombre de al menos 2 letras.', nameInput);
+  if (names.some((n) => n.length > 80)) return fail('Cada nombre puede tener hasta 80 letras.', nameInput);
+  if (names.length > MAX_COMPARE) return fail(`Puedes comparar hasta ${MAX_COMPARE} nombres a la vez.`, nameInput);
   if (!ids.length) return fail('Elige al menos un rubro: así sabemos con quién compararte.', rubroInput);
   formError.hidden = true;
   const button = form.querySelector('button[type=submit]');
   button.disabled = true;
   button.textContent = 'Revisando…';
   result.setAttribute('aria-busy', 'true');
-  status.textContent = `Revisando ${name}…`;
-  renderLoading(result, name);
+  const label = names.join(', ');
+  status.textContent = `Revisando ${label}…`;
+  renderLoading(result, label);
+  const category = mergeCategories(ids);
+  const share = { rubros: ids.join(','), tlds: tlds().join(',') };
   try {
-    const report = await runCheck({ name, category: mergeCategories(ids), tlds: tlds().join(',') });
-    renderReport(result, report);
-    status.textContent = result.querySelector('.verdict h2')?.textContent ?? '';
+    const reports = await Promise.all(names.map((name) => runCheck({ name, category, tlds: share.tlds })));
+    if (reports.length > 1) {
+      renderCompare(result, reports, share);
+      status.textContent = `${reports.length} nombres comparados.`;
+      track('compare');
+    } else {
+      const report = reports[0];
+      renderReport(result, report);
+      status.textContent = result.querySelector('.verdict h2')?.textContent ?? '';
+      track(`check/${report.overall}`);
+      if (report.overall !== 'green') suggestNames(report.name, category).then((ideas) => renderIdeas(result, ideas, share), () => renderIdeas(result, [], share));
+    }
     const url = new URL(location.href);
-    url.searchParams.set('n', name);
-    url.searchParams.set('c', ids.join(','));
-    url.searchParams.set('d', tlds().join(','));
+    url.searchParams.set('n', names.join(', '));
+    url.searchParams.set('c', share.rubros);
+    url.searchParams.set('d', share.tlds);
     history.replaceState(null, '', url);
   } catch (err) {
     renderError(result, err.message);
@@ -108,14 +134,25 @@ result.addEventListener('click', (e) => {
 });
 
 // A shared link fills the form and runs the check.
+// A rubro page links here with only ?c=, which picks the rubro and waits for a name.
 const params = new URLSearchParams(location.search);
+if (params.get('c')) picker.set(params.get('c').split(','));
+if (params.has('d')) {
+  const want = new Set(params.get('d').split(','));
+  form.querySelectorAll('input[name=tld]').forEach((i) => (i.checked = want.has(i.value)));
+}
 if (params.get('n')) {
   nameInput.value = params.get('n');
-  picker.set((params.get('c') ?? '').split(','));
-  if (params.has('d')) {
-    const want = new Set(params.get('d').split(','));
-    form.querySelectorAll('input[name=tld]').forEach((i) => (i.checked = want.has(i.value)));
-  }
   if (picker.value().length) form.requestSubmit();
   else fail(`Elige al menos un rubro para revisar “${nameInput.value}”.`, rubroInput);
 }
+
+// A click on an idea or on a compared name opens its full report in place.
+result.addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-idea], a[data-detail]');
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  if (a.dataset.idea !== undefined) track('idea');
+  nameInput.value = new URL(a.href).searchParams.get('n');
+  form.requestSubmit();
+});

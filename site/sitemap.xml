@@ -1,4 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://nombre.neorgon.org/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/restaurante/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/alimentos/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/cafe/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/cerveza-vino/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/ropa/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/belleza/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/salud/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/farmacia/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/software/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/marketing/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/consultoria/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/legal/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/finanzas/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/inmobiliaria/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/construccion/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/educacion/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/entretencion/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/deporte/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/turismo/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/transporte/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/automotriz/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/hogar/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/tecnologia/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/mascotas/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/agricola/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/limpieza/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/juguetes/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/joyeria/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/medios/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://nombre.neorgon.org/rubro/retail/</loc><changefreq>monthly</changefreq></url>
 </urlset>
