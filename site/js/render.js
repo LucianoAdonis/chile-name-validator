@@ -183,9 +183,16 @@ export function renderStatus(el, meta) {
 export function renderCompare(el, reports, { rubros, tlds }) {
   const order = { green: 0, amber: 1, red: 2 };
   const sorted = [...reports].sort((a, b) => (order[a.overall] ?? 1) - (order[b.overall] ?? 1));
-  const other = (r) => r.domains.others?.[0];
+  // Every other extension in one cell: which are still free, so the table stays narrow.
+  const others = (r) => {
+    const list = r.domains.others ?? [];
+    if (!list.length) return '<span class="muted">sin dato</span>';
+    const free = list.filter((d) => DOMAIN_LEVEL[d.status] === 'green').map((d) => `.${d.domain.split('.').pop()}`);
+    const unknown = list.every((d) => d.status === 'unknown');
+    if (unknown) return `<span class="status unknown">${DOMAIN_TEXT.unknown}</span>`;
+    return free.length ? `<span class="status green">Libres: ${esc(free.join(', '))}</span>` : '<span class="status amber">Todos tomados</span>';
+  };
   const domainCell = (d) => (d ? `<span class="status ${DOMAIN_LEVEL[d.status]}">${DOMAIN_TEXT[d.status] ?? esc(d.status)}</span>` : '<span class="muted">sin dato</span>');
-  const extra = other(sorted[0])?.domain.split('.').pop();
   const href = (n) => `?${new URLSearchParams({ n, c: rubros, d: tlds })}`;
   const rows = sorted
     .map(
@@ -195,7 +202,7 @@ export function renderCompare(el, reports, { rubros, tlds }) {
         <td data-label="Marcas INAPI">${pill(r.trademarks.level)}</td>
         <td data-label="Empresas SII">${pill(r.companies.level)}</td>
         <td data-label=".cl">${domainCell(r.domains.cl?.[0])}</td>
-        ${extra ? `<td data-label=".${esc(extra)}">${domainCell(other(r))}</td>` : ''}
+        <td data-label="Otros dominios">${others(r)}</td>
         <td data-label="Para asegurarlo" class="amt">${r.costs ? clp(r.costs.total) : '?'}</td>
       </tr>`,
     )
@@ -205,7 +212,7 @@ export function renderCompare(el, reports, { rubros, tlds }) {
       <h2 tabindex="-1">${reports.length} nombres comparados</h2>
       <p class="note">Ordenados del más libre al más complicado, en tu rubro: ${esc(reports[0].category?.label ?? '')}. Abre cualquiera para ver el detalle.</p>
       <table class="compare-table">
-        <thead><tr><th scope="col">Nombre</th><th scope="col">Veredicto</th><th scope="col">Marcas INAPI</th><th scope="col">Empresas SII</th><th scope="col">.cl</th>${extra ? `<th scope="col">.${esc(extra)}</th>` : ''}<th scope="col">Para asegurarlo</th></tr></thead>
+        <thead><tr><th scope="col">Nombre</th><th scope="col">Veredicto</th><th scope="col">Marcas INAPI</th><th scope="col">Empresas SII</th><th scope="col">.cl</th><th scope="col">Otros dominios</th><th scope="col">Para asegurarlo</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>

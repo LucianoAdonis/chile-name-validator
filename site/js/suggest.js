@@ -38,7 +38,7 @@ export function candidates(name, count = 10) {
 /** Up to `want` ideas with no red or amber trademark or company in the rubro. */
 export async function suggestNames(name, category, want = 4) {
   const ok = [];
-  const list = candidates(name, 12);
+  const list = candidates(name, 16);
   for (let i = 0; i < list.length && ok.length < want; i += 4) {
     const batch = list.slice(i, i + 4);
     const results = await Promise.all(
