@@ -32,6 +32,7 @@ function page(c) {
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
   <meta name="theme-color" content="#1b2f5e">
+  <meta name="referrer" content="strict-origin">
   <link rel="canonical" href="${url}">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="es_CL">

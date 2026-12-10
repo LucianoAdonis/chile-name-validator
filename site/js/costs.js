@@ -10,7 +10,9 @@ const IVA = 0.19;
 
 let utmPromise;
 export function currentUtm() {
-  utmPromise ??= fetch('https://mindicador.cl/api/utm')
+  // A hung mindicador.cl must never hold up a check: give it 3 seconds, then use the fallback.
+  const signal = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(3000) : undefined;
+  utmPromise ??= fetch('https://mindicador.cl/api/utm', { signal })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
     .then((d) => ({ value: Math.round(d.serie[0].valor), date: d.serie[0].fecha.slice(0, 10) }))
     .catch(() => UTM_FALLBACK);
@@ -38,7 +40,7 @@ export function estimateCosts(category, utm, clTaken, handle) {
       what: 'Pide la marca en INAPI',
       detail: `${perClass} × 1 UTM al presentar la solicitud, en línea.`,
       amount: n * utm.value,
-      link: ['Aranceles INAPI', 'https://www.inapi.cl/marcas/tramites/tarifas'],
+      link: ['Solicitud en INAPI', 'https://www.inapi.cl/marcas/tramites/solicitud-nueva'],
     },
     {
       what: 'Crea la empresa',
