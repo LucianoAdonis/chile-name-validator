@@ -96,8 +96,10 @@ with one check is about 20); GitHub Pages 1 GB site and 100 GB a month of transf
   the next push rebuilds the index by itself.
 - **Index caching:** shards are fetched as `index/…json?v=<build date>` and cached for a month at the
   edge; `meta.json` (which names the build) for 5 minutes. A rebuild shows up within minutes.
-- **The monthly rebuild stops?** GitHub pauses scheduled workflows in a repository with no activity
-  for 60 days. Any push, or re-enabling the workflow in the Actions tab, restarts it.
+- **The monthly rebuild** runs on the 5th (06:17 UTC; GitHub often starts it hours late). GitHub
+  pauses scheduled workflows after 60 days without repository activity, so the scheduled run
+  re-enables its own workflow through the API each month. If it ever shows as disabled anyway,
+  enable it in the Actions tab. A failed build keeps the last good index online.
 - **The monthly build fails after the SII or INAPI changes a file:** the builder finds columns by
   header name and fails with the headers it saw; the fix is usually one alias in
   `scripts/build-index/sii.mjs` or one field name in `scripts/build-index/inapi.mjs`. The site

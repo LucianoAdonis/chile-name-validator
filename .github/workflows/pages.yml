@@ -63,3 +63,15 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  # GitHub pauses scheduled workflows in a repository with no activity for 60 days.
+  # Re-enabling this one through the API each month keeps the monthly rebuild alive
+  # even if nobody pushes for a while.
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/pages.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
